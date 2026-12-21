@@ -7,13 +7,13 @@ import { EASE } from "../lib/motion";
 export function Footer() {
   const location = useLocation();
   const navigate = useNavigate();
-  const isHome = location.pathname === "/";
+  const isHome = location.pathname === "/classic";
 
   const backToTop = () => {
     if (isHome) {
       scrollToHash("#top");
     } else {
-      navigate("/", { state: { scrollTo: "#top" } });
+      navigate("/classic", { state: { scrollTo: "#top" } });
     }
   };
 

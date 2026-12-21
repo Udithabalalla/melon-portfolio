@@ -41,7 +41,8 @@ export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const isHome = location.pathname === "/";
+  // The scrolling portfolio lives at /classic; "/" is the career story.
+  const isHome = location.pathname === "/classic";
 
   // Shrink once scrolled; tuck away while scrolling down, return on the way up.
   const { scrollY } = useScroll();
@@ -98,17 +99,12 @@ export function Navbar() {
     if (isHome) {
       scrollToHash(href);
     } else {
-      navigate("/", { state: { scrollTo: href } });
+      navigate("/classic", { state: { scrollTo: href } });
     }
   };
 
-  const handleLogoClick = (e: React.MouseEvent) => {
-    if (isHome) {
-      e.preventDefault();
-      scrollToHash("#top");
-    }
-    // else: let the Link navigate to "/" normally
-  };
+  // The logo always returns to the career story.
+  const handleLogoClick = () => setMenuOpen(false);
 
   return (
     <>

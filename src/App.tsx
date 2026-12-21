@@ -1,5 +1,5 @@
 import { MotionConfig, motion } from "motion/react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useSmoothScroll } from "./hooks/useSmoothScroll";
 import { useRouteScrollFix } from "./hooks/useRouteScrollFix";
 import { EASE, prefersReducedMotion } from "./lib/motion";
@@ -11,45 +11,68 @@ import { Navbar } from "./components/Navbar";
 import { ScrollProgress } from "./components/ScrollProgress";
 import { Footer } from "./components/Footer";
 import { Home } from "./pages/Home";
-import { ProjectDetail } from "./pages/ProjectDetail";
+import { ProjectPage } from "./pages/ProjectPage";
+import { Story } from "./pages/Story";
 
 export default function App() {
+  const location = useLocation();
+
+  return (
+    <MotionConfig reducedMotion={prefersReducedMotion ? "always" : "never"}>
+      {location.pathname === "/" ? (
+        // The career story owns the whole viewport and drives itself.
+        <Story />
+      ) : location.pathname.startsWith("/work/") ? (
+        // Case studies share the story's look, not the long-form site's.
+        <Routes location={location}>
+          <Route path="/work/:slug" element={<ProjectPage />} />
+        </Routes>
+      ) : (
+        <ScrollingSite />
+      )}
+    </MotionConfig>
+  );
+}
+
+/**
+ * The long-form site: the scrolling portfolio at /classic, with the particle
+ * field behind it.
+ */
+function ScrollingSite() {
   useSmoothScroll();
   useRouteScrollFix();
   const location = useLocation();
   const { theme } = useTheme();
 
   return (
-    <MotionConfig reducedMotion={prefersReducedMotion ? "always" : "never"}>
-      <div className="grain relative">
-        {/* One particle field behind every page, so the story carries across
-            routes. 100lvh keeps it from resizing as mobile browser bars
-            show and hide. */}
-        <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[100lvh]">
-          <ErrorBoundary>
-            <StoryField className="h-full w-full" theme={theme} />
-          </ErrorBoundary>
-        </div>
-        <StoryCaption />
-
-        <ScrollProgress />
-        <Navbar />
-        <main>
-          {/* Each page comes into focus as you arrive on it. */}
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, filter: "blur(12px)" }}
-            animate={{ opacity: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
-            transition={{ duration: 0.9, ease: EASE }}
-          >
-            <Routes location={location}>
-              <Route path="/" element={<Home />} />
-              <Route path="/work/:slug" element={<ProjectDetail />} />
-            </Routes>
-          </motion.div>
-        </main>
-        <Footer />
+    <div className="grain relative">
+      {/* One particle field behind every page, so the story carries across
+          routes. 100lvh keeps it from resizing as mobile browser bars
+          show and hide. */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-[100lvh]">
+        <ErrorBoundary>
+          <StoryField className="h-full w-full" theme={theme} />
+        </ErrorBoundary>
       </div>
-    </MotionConfig>
+      <StoryCaption />
+
+      <ScrollProgress />
+      <Navbar />
+      <main>
+        {/* Each page comes into focus as you arrive on it. */}
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, filter: "blur(12px)" }}
+          animate={{ opacity: 1, filter: "blur(0px)", transitionEnd: { filter: "none" } }}
+          transition={{ duration: 0.9, ease: EASE }}
+        >
+          <Routes location={location}>
+            <Route path="/classic" element={<Home />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </motion.div>
+      </main>
+      <Footer />
+    </div>
   );
 }

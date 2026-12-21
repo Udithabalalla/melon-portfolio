@@ -1,6 +1,6 @@
 # Uditha Balalla — Portfolio
 
-A single-page portfolio for an AI Product Designer, built in React with Motion.
+A portfolio for an AI Product Designer, built in React with Motion and React Three Fiber.
 The whole site is one motion piece: a WebGL particle system runs behind every
 page and, as you scroll, builds the story of an AI product, chapter by chapter.
 
@@ -21,6 +21,62 @@ npm run dev      # http://localhost:5173
 npm run build    # production build → dist/
 npm run preview  # preview the build
 ```
+
+## Home page: the career story (`/`)
+The home page is a guided, full-screen story of the career in nine steps.
+One set of 64 rounded 3D blocks rebuilds itself into a new form for every
+chapter while the text tells that step. The long-form scrolling portfolio
+lives at `/classic`; case studies stay at `/work/:slug`.
+
+The page is laid out like an exhibition plate rather than a hero section:
+the blocks sit centre stage in front of a huge outlined chapter number
+([`Numeral`](src/components/career/Numeral.tsx)); a hairline callout points
+at the block that matters in each chapter (its text is the chapter's
+`annotation`, the block is the formation's `anchor`); crop marks frame the
+corners; the headline and the detail run along the bottom
+([`CoverText`](src/components/career/CoverText.tsx)) above a chapter ruler
+([`StoryNav`](src/components/career/StoryNav.tsx)). Controls are text, not
+buttons, with a hairline that draws itself on hover (`.link-line`).
+
+| # | Chapter | Form the blocks take |
+|---|---|---|
+| 01 | Intro | loose, scattered pieces |
+| 02 | Freelance (2022–24) | eight small islands, one per client |
+| 03 | Foundations (2023) | a solid slab with a raised data-model core |
+| 04 | Product (2023–24) | a screen in components, with a component row in front |
+| 05 | AI R&D (2024) | a four-layer neural network, linked by lines |
+| 06 | Enterprise (2025–26) | a plan over time: work packages on a timeline |
+| 07 | AI Product (2026–) | a dispatcher map with three urgent signals |
+| 08 | Work | six towers, one per case study; select one to open it |
+| 09 | Contact | a complete cube, one piece left out (click it to email) |
+
+- **Selected work (08):** projects get their own heading, as on the classic
+  site. Each tower has a teal top block and a pulsing marker, so it reads as
+  something to open; hovering a tower or its row in the title list lifts it,
+  lights it up and shows the project's summary under the heading. Selecting
+  one sends the camera into that tower while the others sink, then a panel
+  slides up carrying the project's title, and the case-study page takes over
+  with the title in exactly the same place ([`ProjectHero`](src/components/career/ProjectHero.tsx)).
+  Case-study links in the other chapters and in the Index use the same panel.
+- **Case-study pages (`/work/:slug`):** [`ProjectPage.tsx`](src/pages/ProjectPage.tsx),
+  in the story's look rather than the classic site's. A contents rail (a
+  fold-out list on small screens) moves through Overview, Challenge,
+  Approach, Results and every numbered section, and follows the reading
+  position; previous / next move between projects. Content comes from each
+  project in `content.ts`.
+- **Copy and order:** [`src/data/story.ts`](src/data/story.ts). Facts come
+  from `content.ts`; wrap a word in `*asterisks*` in a title for the serif
+  accent. A chapter's `links` become case-study links, and that case study's
+  "Back to the story" link returns to the chapter.
+- **Forms and camera angles:** [`career/formations.ts`](src/components/career/formations.ts)
+  (every formation must place exactly 64 blocks).
+- **3D stage:** [`career/Scene.tsx`](src/components/career/Scene.tsx), built on
+  React Three Fiber and drei. It is lazy-loaded, so the text never waits for
+  three.js, and an error boundary leaves the story readable without WebGL.
+- **Moving through it:** wheel or trackpad (one step per gesture), swipe,
+  arrow keys / Space / Home / End, the chapter ruler, the Index sheet, or Play
+  (8 s per chapter). Each chapter has its own URL hash, e.g. `/#research`.
+- Reduced motion: blocks and camera jump straight to each form.
 
 ## Editing content
 **All copy, projects, and links live in one file:** [`src/data/content.ts`](src/data/content.ts).
@@ -94,15 +150,20 @@ comes into focus (rising, fading in, un-blurring), echoing the field.
   (`--hero-glow` in [`index.css`](src/index.css)), magnetic buttons.
 
 ## Project case studies (`/work/:slug`)
-Each project card has a **Read More** button linking to a full case-study page —
-back link, tag pills, a client/role/timeline/tools meta grid, overview,
-challenge/approach/results, deep-dive sections, and prev/next project navigation.
+Every project opens a full case-study page ([`ProjectPage.tsx`](src/pages/ProjectPage.tsx)),
+from the story's Selected work towers, its chapter links, the Index, or the
+classic site's cards: a client/role/timeline/tools grid, cover, overview,
+challenge/approach/results, numbered deep-dive sections with a contents rail,
+and prev/next project navigation.
 - Routing is client-side via `react-router-dom` (`src/App.tsx`).
 - Case-study copy lives alongside each project's other fields in
   [`src/data/content.ts`](src/data/content.ts) (`tags`, `client`, `timeline`,
   `overview`, `challenge`, `approach`, `results`, `sections`).
 - Add a project: append an entry to the `projects` array with a unique `slug` —
   the card, detail page, and prev/next navigation all pick it up automatically.
+  The story's Selected work chapter has one tower per project and is built
+  for six; a different count needs the `work` formation in
+  [`formations.ts`](src/components/career/formations.ts) adjusted (64 blocks).
 
 ## Theming (light / dark)
 - Toggle lives in the navbar; choice is saved to `localStorage` and defaults to

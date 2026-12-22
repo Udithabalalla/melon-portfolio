@@ -81,6 +81,8 @@ export type SceneProps = {
   annotation?: string;
   /** Time of day: 0 = blue hour (first chapter), 1 = first light (last). */
   warmth?: number;
+  /** Called once the 3D stage exists (its code loaded, renderer created). */
+  onReady?: () => void;
   /** Work chapter: the tower highlighted right now (from the scene or the title list). */
   activeGroup?: number | null;
   /** Work chapter: the pointer moved onto, or off, a tower. */
@@ -105,6 +107,7 @@ export default function Scene(props: SceneProps) {
       camera={{ fov: 32, near: 0.1, far: 60, position: [0, 0.8, 8.2] }}
       // Swipes on touch screens move the story; don't let the canvas eat them.
       style={{ touchAction: "pan-y" }}
+      onCreated={() => props.onReady?.()}
     >
       <StageLights theme={props.theme} warmth={props.warmth ?? 1} />
       <Blocks {...props} />

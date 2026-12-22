@@ -26,6 +26,8 @@ const LAST = chapters.length - 1;
 // The opening (blocks assembling into the initials) plays once per visit, on
 // the way in to the start of the story, and never with reduced motion.
 const OPENING_MS = 3600;
+// If the 3D stage can't appear (slow network, no WebGL), don't hold visitors.
+const OPENING_FALLBACK_MS = 7000;
 function shouldPlayOpening() {
   if (prefersReducedMotion || window.location.hash.length > 1) return false;
   try {
@@ -52,6 +54,9 @@ export function Story() {
   const [leaving, setLeaving] = useState<{ slug: string; index: number; tower: boolean } | null>(null);
   const navigate = useNavigate();
   const [opening, setOpening] = useState(shouldPlayOpening);
+  // The opening's clock starts when the 3D stage is ready, not on page load,
+  // so the initials are actually on screen for their moment.
+  const [sceneReady, setSceneReady] = useState(false);
   // Finale: the visitor has put the last piece into the cube.
   const [placed, setPlaced] = useState(false);
   useEffect(() => setPlaced(false), [index]);
@@ -63,9 +68,9 @@ export function Story() {
     } catch {
       /* storage unavailable */
     }
-    const t = window.setTimeout(() => setOpening(false), OPENING_MS);
+    const t = window.setTimeout(() => setOpening(false), sceneReady ? OPENING_MS : OPENING_FALLBACK_MS);
     return () => window.clearTimeout(t);
-  }, [opening]);
+  }, [opening, sceneReady]);
   const endOpening = useCallback(() => setOpening(false), []);
   const chapter = chapters[index];
   const isWork = chapter.kind === "work";
@@ -216,6 +221,7 @@ export function Story() {
                 annotation={opening || placed ? undefined : chapter.annotation}
                 piecePlaced={placed}
                 onPiecePlaced={() => setPlaced(true)}
+                onReady={() => setSceneReady(true)}
                 onAction={() => (window.location.href = `mailto:${site.email}`)}
                 activeGroup={isWork ? workHover : null}
                 onGroupHover={setWorkHover}

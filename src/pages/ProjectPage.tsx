@@ -6,11 +6,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import { projects, site } from "../data/content";
-import { chapterForProject } from "../data/story";
+import { chapterForProject, warmthForProject } from "../data/story";
 import { useTheme } from "../theme";
 import { EASE, prefersReducedMotion } from "../lib/motion";
 import { useSmoothScroll } from "../hooks/useSmoothScroll";
 import { ProjectHero } from "../components/career/ProjectHero";
+import { StageGlow } from "../components/career/StageGlow";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const slugify = (s: string) =>
@@ -161,7 +162,12 @@ export function ProjectPage() {
 
       <main>
         {/* Hero: the same title the story's panel showed, then the facts. */}
-        <section ref={heroRef} className="relative flex min-h-[72svh] flex-col overflow-hidden md:min-h-[92svh]">
+        <section ref={heroRef} className="relative isolate flex min-h-[72svh] flex-col overflow-hidden md:min-h-[92svh]">
+          {/* The light of the chapter this project belongs to, laid out exactly
+              like the panel that opened it, so the hand-over doesn't jump. It
+              sits behind everything in the hero (isolate + -z-10), so it can
+              only brighten what is under the text, never wash over it. */}
+          <StageGlow warmth={warmthForProject(project.slug)} className="absolute inset-x-0 top-0 -z-10 h-[100svh]" />
           <ProjectHero key={project.slug} project={project} index={index} animate={!fromStory} delay={0.1} />
           <motion.dl
             className="story-edge mt-auto grid grid-cols-2 gap-x-6 gap-y-6 pb-10 pt-16 md:grid-cols-4 md:pb-14"
@@ -183,14 +189,16 @@ export function ProjectPage() {
           <div
             className="relative aspect-[16/10] w-full overflow-hidden border border-line md:aspect-[21/9]"
             style={{
-              background: project.coverImage ? undefined : `linear-gradient(135deg, ${project.cover.from}, ${project.cover.to})`,
+              // No image yet: a plate with copper light falling onto it, the
+              // light's position stepping across the series.
+              background: project.coverImage ? undefined : `radial-gradient(90% 120% at ${18 + index * 13}% 0%, var(--cover-glow), transparent 62%), linear-gradient(180deg, rgb(var(--surface)), rgb(var(--bg)))`,
             }}
           >
             {project.coverImage ? (
               <img src={project.coverImage} alt={project.cover.text} className="h-full w-full object-cover object-top" />
             ) : (
               <div className="flex h-full w-full items-center justify-center">
-                <span className="font-display text-[clamp(2rem,6vw,5rem)] font-medium tracking-tight text-white/90">{project.cover.text}</span>
+                <span className="font-display text-[clamp(2rem,6vw,5rem)] font-medium tracking-tight text-paper">{project.cover.text}</span>
               </div>
             )}
           </div>

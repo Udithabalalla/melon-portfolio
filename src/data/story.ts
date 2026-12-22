@@ -6,7 +6,16 @@
 //  Wrap a word in *asterisks* in a title to set it in the serif accent.
 // ─────────────────────────────────────────────────────────────
 
-import { contact, projects, site } from "./content";
+import { about, contact, projects, site } from "./content";
+
+/** Shown while the blocks assemble into the initials, before the story starts. */
+export const opening = "Every product starts as *scattered pieces.*";
+
+const stat = (label: string) => {
+  const s = about.stats.find((x) => x.label === label);
+  if (!s) throw new Error(`Unknown stat in story.ts: ${label}`);
+  return { value: s.value, label: s.label };
+};
 
 /** Which arrangement the 3D blocks take for a chapter (see career/formations.ts). */
 export type FormationKey =
@@ -18,7 +27,8 @@ export type FormationKey =
   | "plan"
   | "map"
   | "work"
-  | "cube";
+  | "cube"
+  | "initials";
 
 export type StoryLink = { slug: string; title: string };
 
@@ -40,6 +50,10 @@ export type Chapter = {
   annotation?: string;
   /** "work": the chapter where every block group is a case study. */
   kind?: "work";
+  /** What this step taught. Taken from the case studies' own words where one exists. */
+  lesson?: string;
+  /** A fact from content.ts, counted up beside the chapter's detail. */
+  proof?: { value: string; label: string };
 };
 
 const project = (slug: string): StoryLink => {
@@ -51,6 +65,7 @@ const project = (slug: string): StoryLink => {
 export const chapters: Chapter[] = [
   {
     id: "intro",
+    proof: stat("Years of experience"),
     label: "Intro",
     period: "Prologue",
     eyebrow: site.location,
@@ -63,6 +78,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: "freelance",
+    lesson: "Clear scope and honest communication are part of the design.",
     label: "Freelance",
     period: "2022 – 2024",
     eyebrow: "Freelance UI/UX Designer · Upwork & Freelancer",
@@ -75,6 +91,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: "foundations",
+    lesson: "Decisions made at the schema level shape what the experience can be.",
     label: "Foundations",
     period: "2023",
     eyebrow: "Diploma in Software Engineering · NIBM",
@@ -87,6 +104,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: "product",
+    lesson: "Research only matters once it changes the interface.",
     label: "Product",
     period: "2023 – 2024",
     eyebrow: "Senior UI/UX Designer · Mooverly, Anuradhapura",
@@ -99,6 +117,8 @@ export const chapters: Chapter[] = [
   },
   {
     id: "research",
+    lesson: "Interrogate the data before trusting the output.",
+    proof: stat("R&D projects shipped"),
     label: "AI R&D",
     period: "2024",
     eyebrow: "Research & development · HND in Software Engineering",
@@ -111,6 +131,8 @@ export const chapters: Chapter[] = [
   },
   {
     id: "enterprise",
+    lesson: "Every customer check-in either confirms a direction or saves you from building the wrong thing.",
+    proof: stat("Class BSc (Hons)"),
     label: "Enterprise",
     period: "2025 – 2026",
     eyebrow: "UI/UX Designer (Intern) · IFS R&D International",
@@ -123,6 +145,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: "ai-product",
+    lesson: "A large part of good design is deciding what not to build yet.",
     label: "AI Product",
     period: "2026 – Now",
     eyebrow: "AI Product Designer · IFS R&D International",
@@ -147,6 +170,7 @@ export const chapters: Chapter[] = [
   },
   {
     id: "next",
+    lesson: contact.quote,
     label: "Contact",
     period: "What's next",
     eyebrow: "Get in touch",
@@ -162,4 +186,13 @@ export const chapters: Chapter[] = [
 /** Index of the chapter that features a case study, for "back to the story" links. */
 export function chapterForProject(slug: string): Chapter | undefined {
   return chapters.find((c) => c.kind !== "work" && c.links.some((l) => l.slug === slug));
+}
+
+/**
+ * The time of day (0 = blue hour, 1 = first light) of the chapter a case
+ * study belongs to, so it opens in the same light the story showed it in.
+ */
+export function warmthForProject(slug: string): number {
+  const c = chapterForProject(slug);
+  return c ? chapters.indexOf(c) / (chapters.length - 1) : 7 / 8;
 }

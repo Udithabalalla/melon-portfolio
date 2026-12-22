@@ -1,5 +1,12 @@
 import { useEffect, useRef } from "react";
 
+/**
+ * Set while something on the stage is being dragged, so it isn't read as a
+ * swipe. It holds briefly after release too, since touchend follows pointerup.
+ */
+export const navLock = { current: false, until: 0 };
+const dragLocked = () => navLock.current || performance.now() < navLock.until;
+
 type Options = {
   next: () => void;
   prev: () => void;
@@ -84,7 +91,7 @@ export function useStoryNavigation({ next, prev, first, last, paused }: Options)
     let startY = 0;
     let tracking = false;
     const onTouchStart = (e: TouchEvent) => {
-      if (opts.current.paused || inScrollable(e.target) || e.touches.length !== 1) return;
+      if (dragLocked() || opts.current.paused || inScrollable(e.target) || e.touches.length !== 1) return;
       tracking = true;
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
@@ -92,6 +99,7 @@ export function useStoryNavigation({ next, prev, first, last, paused }: Options)
     const onTouchEnd = (e: TouchEvent) => {
       if (!tracking) return;
       tracking = false;
+      if (dragLocked()) return;
       const dx = e.changedTouches[0].clientX - startX;
       const dy = e.changedTouches[0].clientY - startY;
       const horizontal = Math.abs(dx) > Math.abs(dy);

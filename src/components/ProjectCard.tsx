@@ -1,7 +1,7 @@
 import { useRef, useState, type PointerEvent } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
-import type { Project } from "../data/content";
+import { projects, type Project } from "../data/content";
 import { EASE, SPRINGS, focusIn, prefersReducedMotion } from "../lib/motion";
 import { Magnetic } from "./ui/Magnetic";
 
@@ -55,7 +55,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
               y: imageY,
               background: project.coverImage
                 ? undefined
-                : `linear-gradient(135deg, ${project.cover.from}, ${project.cover.to})`,
+                : `radial-gradient(90% 120% at ${18 + projects.indexOf(project) * 13}% 0%, var(--cover-glow), transparent 62%), linear-gradient(180deg, rgb(var(--surface)), rgb(var(--bg)))`,
             }}
             className="absolute inset-0"
           >
@@ -69,7 +69,7 @@ export function ProjectCard({ project, index }: { project: Project; index: numbe
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center">
-                  <span className="font-display text-[clamp(2rem,7vw,6rem)] font-semibold text-black/85">
+                  <span className="font-display text-[clamp(2rem,7vw,6rem)] font-semibold text-paper">
                     {project.cover.text}
                   </span>
                 </div>

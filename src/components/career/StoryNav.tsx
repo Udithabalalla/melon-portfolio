@@ -63,7 +63,7 @@ export function StoryNav({ chapters, index, onSelect, onPrev, onNext, onRestart,
                 <span className="relative block h-px w-full bg-line transition-colors group-hover:bg-line-strong">
                   <span
                     key={active && playing ? `play-${index}` : "static"}
-                    className={`absolute inset-0 origin-left bg-paper transition-transform duration-700 ease-expo ${fill}`}
+                    className={`absolute inset-0 origin-left transition-transform duration-700 ease-expo ${active ? "bg-accent" : "bg-paper"} ${fill}`}
                     style={active && playing ? { animationDuration: `${dwell}s` } : undefined}
                   />
                 </span>
@@ -72,7 +72,7 @@ export function StoryNav({ chapters, index, onSelect, onPrev, onNext, onRestart,
                     active ? "text-paper" : "text-muted group-hover:text-paper"
                   }`}
                 >
-                  <span className="font-display text-[11px] tracking-normal">{pad(i + 1)}</span>
+                  <span className={`font-display text-[11px] tracking-normal ${active ? "text-accent" : ""}`}>{pad(i + 1)}</span>
                   {/* Names only where every one fits; the headline names the current one. */}
                   <span className="hidden truncate 2xl:inline">{c.label}</span>
                 </span>

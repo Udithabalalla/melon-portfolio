@@ -5,13 +5,14 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Link, useNavigate } from "react-router-dom";
-import { chapters } from "../data/story";
+import { chapters, opening as openingLine, warmthForProject } from "../data/story";
 import { projects, site } from "../data/content";
 import { useTheme } from "../theme";
 import { EASE, prefersReducedMotion } from "../lib/motion";
 import { ErrorBoundary } from "../components/ui/ErrorBoundary";
 import { ChapterDetail, ChapterHeadline, WorkList } from "../components/career/CoverText";
 import { ProjectHero } from "../components/career/ProjectHero";
+import { StageGlow } from "../components/career/StageGlow";
 import { Numeral } from "../components/career/Numeral";
 import { StoryNav } from "../components/career/StoryNav";
 import { IndexSheet } from "../components/career/IndexSheet";
@@ -21,6 +22,18 @@ const Scene = lazy(() => import("../components/career/Scene"));
 
 const DWELL = 8; // seconds per chapter while playing
 const LAST = chapters.length - 1;
+
+// The opening (blocks assembling into the initials) plays once per visit, on
+// the way in to the start of the story, and never with reduced motion.
+const OPENING_MS = 3600;
+function shouldPlayOpening() {
+  if (prefersReducedMotion || window.location.hash.length > 1) return false;
+  try {
+    return !sessionStorage.getItem("ub-opening");
+  } catch {
+    return true;
+  }
+}
 
 function chapterFromHash() {
   const id = window.location.hash.replace(/^#/, "");
@@ -38,8 +51,27 @@ export function Story() {
   // A case study is opening: which project, and whether its tower is on stage.
   const [leaving, setLeaving] = useState<{ slug: string; index: number; tower: boolean } | null>(null);
   const navigate = useNavigate();
+  const [opening, setOpening] = useState(shouldPlayOpening);
+  // Finale: the visitor has put the last piece into the cube.
+  const [placed, setPlaced] = useState(false);
+  useEffect(() => setPlaced(false), [index]);
+
+  useEffect(() => {
+    if (!opening) return;
+    try {
+      sessionStorage.setItem("ub-opening", "1");
+    } catch {
+      /* storage unavailable */
+    }
+    const t = window.setTimeout(() => setOpening(false), OPENING_MS);
+    return () => window.clearTimeout(t);
+  }, [opening]);
+  const endOpening = useCallback(() => setOpening(false), []);
   const chapter = chapters[index];
   const isWork = chapter.kind === "work";
+  // The time of day: blue hour at the first chapter, first light at the last.
+  const warmth = index / LAST;
+  const bloom = chapter.formation === "cube";
 
   useEffect(() => setWorkHover(null), [index]);
 
@@ -73,11 +105,13 @@ export function Story() {
     fn();
   };
 
+  // During the opening, any step (scroll, swipe, key) just ends it.
+  const step = (fn: () => void) => (opening ? endOpening : manual(fn));
   useStoryNavigation({
-    next: manual(next),
-    prev: manual(prev),
-    first: manual(() => go(0)),
-    last: manual(() => go(LAST)),
+    next: step(next),
+    prev: step(prev),
+    first: step(() => go(0)),
+    last: step(() => go(LAST)),
     paused: indexOpen || !!leaving,
   });
 
@@ -135,6 +169,14 @@ export function Story() {
     go(LAST);
   };
 
+  // The page around the stage fades out for the opening and back in after.
+  const hidden = (on: boolean) =>
+    ({
+      opacity: on ? 0 : 1,
+      transition: "opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1)",
+      pointerEvents: on ? "none" : undefined,
+    }) as const;
+
   const fadeIn = (delay: number) => ({
     initial: { opacity: 0 },
     animate: { opacity: 1 },
@@ -142,7 +184,10 @@ export function Story() {
   });
 
   return (
-    <div className="grain fixed inset-0 overflow-hidden bg-ink text-paper">
+    <div
+      className="grain fixed inset-0 overflow-hidden bg-ink text-paper"
+      onPointerDown={opening ? endOpening : undefined}
+    >
       <Link
         to="/classic"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-paper focus:px-4 focus:py-2 focus:text-ink"
@@ -150,22 +195,27 @@ export function Story() {
         Skip to the long-form portfolio
       </Link>
 
-      <div ref={stage}>
-        <div aria-hidden className="story-glow pointer-events-none absolute inset-0" />
+      <div ref={stage} data-bloom={bloom}>
+        <StageGlow warmth={warmth} bloom={bloom} />
 
         {/* The chapter number, behind the blocks. */}
-        <motion.div {...fadeIn(0.4)}>
-          <Numeral index={index} />
-        </motion.div>
+        <div style={hidden(opening)}>
+          <motion.div {...fadeIn(0.4)}>
+            <Numeral index={index} />
+          </motion.div>
+        </div>
 
         {/* The 3D stage. If WebGL is unavailable the story still reads in full. */}
         <motion.div className="absolute inset-0" {...fadeIn(0.2)}>
           <ErrorBoundary>
             <Suspense fallback={null}>
               <Scene
-                formation={chapter.formation}
+                formation={opening ? "initials" : chapter.formation}
                 theme={theme}
-                annotation={chapter.annotation}
+                warmth={opening ? 0 : warmth}
+                annotation={opening || placed ? undefined : chapter.annotation}
+                piecePlaced={placed}
+                onPiecePlaced={() => setPlaced(true)}
                 onAction={() => (window.location.href = `mailto:${site.email}`)}
                 activeGroup={isWork ? workHover : null}
                 onGroupHover={setWorkHover}
@@ -177,6 +227,8 @@ export function Story() {
           </ErrorBoundary>
         </motion.div>
 
+        {/* Everything around the stage waits out the opening. */}
+        <div style={hidden(opening)} aria-hidden={opening || undefined}>
         {/* Crop marks in the four corners frame the plate. */}
         <div aria-hidden className="pointer-events-none absolute inset-3 z-10 md:inset-5">
           <span className="crop crop-tl" />
@@ -302,7 +354,13 @@ export function Story() {
                       onOpen={(i) => openProject(projects[i].slug)}
                     />
                   ) : (
-                    <ChapterDetail key={chapter.id} chapter={chapter} isLast={index === LAST} onOpenProject={openProject} />
+                    <ChapterDetail
+                      key={chapter.id}
+                      chapter={chapter}
+                      isLast={index === LAST}
+                      placed={placed}
+                      onOpenProject={openProject}
+                    />
                   )}
                 </AnimatePresence>
               </div>
@@ -329,6 +387,35 @@ export function Story() {
             </motion.div>
           </div>
         </section>
+        </div>
+
+        {/* The opening: the initials assemble, one line, then the story. */}
+        <AnimatePresence>
+          {opening && (
+            <motion.div
+              key="opening"
+              className="absolute inset-x-0 bottom-[14%] z-20 flex flex-col items-center gap-6 px-6 text-center md:bottom-[18%]"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0, transition: { duration: 1, ease: EASE, delay: 0.9 } }}
+              exit={{ opacity: 0, transition: { duration: 0.5, ease: EASE } }}
+            >
+              <p className="font-display text-[clamp(1.4rem,2.8vw,2.4rem)] font-medium tracking-tight text-paper">
+                {openingLine.split("*").map((part, i) =>
+                  i % 2 ? (
+                    <em key={i} className="font-serif font-normal italic tracking-normal text-accent">
+                      {part}
+                    </em>
+                  ) : (
+                    <span key={i}>{part}</span>
+                  )
+                )}
+              </p>
+              <button type="button" onClick={endOpening} className="link-line text-[11px] font-medium uppercase tracking-[0.22em] text-muted hover:text-paper">
+                Skip intro
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       <AnimatePresence>
@@ -358,6 +445,7 @@ export function Story() {
             animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
             transition={{ duration: 0.75, ease: EASE, delay: leaving.tower ? 0.45 : 0.05 }}
           >
+            <StageGlow warmth={warmthForProject(projects[leaving.index].slug)} />
             <span className="sr-only">Opening case study: {projects[leaving.index].title}</span>
             <ProjectHero project={projects[leaving.index]} index={leaving.index} delay={leaving.tower ? 0.6 : 0.25} />
           </motion.div>

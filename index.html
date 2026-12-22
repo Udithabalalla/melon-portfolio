@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#121417" />
     <meta
       name="description"
       content="Portfolio of Uditha Balalla — AI Product Designer blending UX research, interface design, and front-end engineering."
@@ -26,6 +27,9 @@
               : "dark";
           }
           document.documentElement.setAttribute("data-theme", t);
+          // Browser chrome (mobile address bar) follows the chosen theme.
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute("content", t === "light" ? "#F5F2EC" : "#121417");
         } catch (e) {
           document.documentElement.setAttribute("data-theme", "dark");
         }

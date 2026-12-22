@@ -30,6 +30,8 @@ export type Formation = {
   groups?: number[][];
   /** Extra step back on narrow screens, for wide forms. */
   narrowZoom?: number;
+  /** Where the action block belongs (the cube's empty slot), for the finale. */
+  slot?: Vec3;
 };
 
 // Small deterministic PRNG so the scattered shapes look the same every visit.
@@ -378,6 +380,59 @@ function work(): Formation {
   });
 }
 
+// ── Opening: the initials, set in blocks, with the rest as loose pieces ──
+// A 5×7 pixel letter for U and for B (35 blocks). The other 29 hang around
+// them, small and unplaced, one of them the copper "first piece".
+const LETTERS: Record<string, string[]> = {
+  U: ["X...X", "X...X", "X...X", "X...X", "X...X", "X...X", ".XXX."],
+  B: ["XXXX.", "X...X", "X...X", "XXXX.", "X...X", "X...X", "XXXX."],
+};
+function initials(): Formation {
+  const g = 0.3;
+  const cells: Vec3[] = [];
+  ["U", "B"].forEach((ch, li) => {
+    LETTERS[ch].forEach((row, r) => {
+      [...row].forEach((px, c) => {
+        if (px !== "X") return;
+        const col = c + li * 6; // one empty column between the letters
+        cells.push([(col - 5) * g, (3 - r) * g + 0.25, 0]);
+      });
+    });
+  });
+  const r = rng(11);
+  const positions: Vec3[] = new Array(BLOCK_COUNT);
+  const scales: Vec3[] = new Array(BLOCK_COUNT);
+  const rotations: Vec3[] = new Array(BLOCK_COUNT);
+  const accent = new Array(BLOCK_COUNT).fill(false);
+  // Blocks 1–35 set the letters.
+  cells.forEach((p, k) => {
+    positions[k + 1] = p;
+    scales[k + 1] = uniform(g * 0.9);
+    rotations[k + 1] = ZERO;
+  });
+  // Block 0 and 36–63: loose pieces in a wide, shallow ring.
+  const loose = [0, ...Array.from({ length: BLOCK_COUNT - 1 - cells.length }, (_, k) => k + 1 + cells.length)];
+  loose.forEach((i, k) => {
+    const a = (k / loose.length) * Math.PI * 2 + r() * 0.3;
+    const rad = 2.3 + r() * 0.7;
+    positions[i] = i === 0 ? [1.55, -1.05, 0.6] : [Math.cos(a) * rad, Math.sin(a) * rad * 0.62 + 0.2, (r() - 0.5) * 1.4];
+    const sc = i === 0 ? S * 0.75 : S * (0.25 + r() * 0.25);
+    scales[i] = uniform(sc);
+    rotations[i] = [r() * Math.PI, r() * Math.PI, r() * Math.PI];
+  });
+  accent[0] = true;
+  return finish({
+    positions,
+    scales,
+    rotations,
+    accent,
+    drift: 0.4,
+    anchor: 0,
+    narrowZoom: 1.6,
+    camera: { position: [0, 0.35, 8.6], target: [0, 0.2, 0] },
+  });
+}
+
 // ── 7 · Next: a complete cube, with one piece left out ─────────
 function cube(): Formation {
   const positions: Vec3[] = [];
@@ -391,7 +446,9 @@ function cube(): Formation {
     const y = Math.floor(i / 4) % 4;
     const z = Math.floor(i / 16);
     if (i === missing) {
-      positions.push([(x - 1.5) * g + 0.75, (y - 1.5) * g + 0.5, (z - 1.5) * g + 0.75]);
+      // Off to the visitor's right of the cube (across the view, not towards
+      // the camera), so the empty corner stays visible as a notch.
+      positions.push([(x - 1.5) * g + 0.9, (y - 1.5) * g + 0.5, (z - 1.5) * g - 0.85]);
       rotations.push([0.5, 0.7, 0.2]);
       scales.push(uniform(S * 1.05));
       accent.push(true);
@@ -407,8 +464,10 @@ function cube(): Formation {
     rotations,
     scales,
     accent,
-    spin: 0.1,
+    // Still, so the empty corner keeps facing the visitor and the piece
+    // stays where they can grab it.
     action: missing,
+    slot: [1.5 * g, 1.5 * g, 1.5 * g],
     anchor: missing,
     camera: { position: [4.1, 2.9, 5.5], target: [0.1, 0.05, 0.1] },
   });
@@ -424,6 +483,7 @@ const builders: Record<FormationKey, () => Formation> = {
   map,
   work,
   cube,
+  initials,
 };
 
 const cache = new Map<FormationKey, Formation>();

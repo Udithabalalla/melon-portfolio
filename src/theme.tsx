@@ -36,6 +36,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const setTheme = useCallback((t: Theme) => {
     setThemeState(t);
     document.documentElement.setAttribute("data-theme", t);
+    // Keep the browser chrome (mobile address bar) in the same theme.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "light" ? "#F5F2EC" : "#121417");
     try {
       localStorage.setItem("theme", t);
     } catch {

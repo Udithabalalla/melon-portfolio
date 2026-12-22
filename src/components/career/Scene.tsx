@@ -12,26 +12,65 @@ import type { FormationKey } from "../../data/story";
 import type { Theme } from "../../theme";
 import { prefersReducedMotion } from "../../lib/motion";
 import { BLOCK_COUNT, getFormation } from "./formations";
+import { navLock } from "./useStoryNavigation";
 
-type Palette = { block: THREE.Color; accent: THREE.Color; line: THREE.Color; shadow: string; shadowOpacity: number };
+// Palette "First Light": bone blocks, copper accents, a key light that warms
+// from blue hour to first light across the story, and a verdigris rim light
+// that fades as it does. key / rimLevel are exposure levels at warmth 0 and 1.
+type Palette = {
+  block: THREE.Color;
+  accent: THREE.Color;
+  line: THREE.Color;
+  shadow: string;
+  shadowOpacity: number;
+  ambient: number;
+  keyCool: THREE.Color;
+  keyWarm: THREE.Color;
+  key: [number, number];
+  rim: THREE.Color;
+  rimLevel: [number, number];
+  /** Light thrown by the floating piece in the last chapter. */
+  spill: THREE.Color;
+  bloom: number;
+};
 
 function palette(theme: Theme): Palette {
   return theme === "dark"
     ? {
-        block: new THREE.Color("#e7e5df"),
-        accent: new THREE.Color("#6fc6b8"),
-        line: new THREE.Color("#9d9c96"),
-        shadow: "#000000",
+        block: new THREE.Color("#e6e2da"),
+        accent: new THREE.Color("#c06a43"),
+        line: new THREE.Color("#8f959c"),
+        shadow: "#020405",
         shadowOpacity: 0.55,
+        ambient: 0.35,
+        keyCool: new THREE.Color("#e4ecf4"),
+        keyWarm: new THREE.Color("#ffebd6"),
+        key: [1.2, 1.5],
+        rim: new THREE.Color("#9fc3bd"),
+        rimLevel: [0.6, 0.3],
+        spill: new THREE.Color("#ffa673"),
+        bloom: 1.6,
       }
     : {
         block: new THREE.Color("#ffffff"),
-        accent: new THREE.Color("#1d8a7b"),
-        line: new THREE.Color("#8a8984"),
-        shadow: "#3d3e3a",
-        shadowOpacity: 0.38,
+        accent: new THREE.Color("#b95f38"),
+        line: new THREE.Color("#8a877f"),
+        shadow: "#2f3634",
+        shadowOpacity: 0.32,
+        ambient: 0.25,
+        keyCool: new THREE.Color("#eef2f6"),
+        keyWarm: new THREE.Color("#fff0e0"),
+        key: [1.4, 1.65],
+        rim: new THREE.Color("#b6d6d0"),
+        rimLevel: [0.3, 0.12],
+        spill: new THREE.Color("#ffb083"),
+        bloom: 1.2,
       };
 }
+
+/** Relative luminance of a (linear) colour: tinting a light keeps its exposure. */
+const luma = (c: THREE.Color) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+const lerp = THREE.MathUtils.lerp;
 
 export type SceneProps = {
   formation: FormationKey;
@@ -40,10 +79,15 @@ export type SceneProps = {
   onAction?: () => void;
   /** Label pointed at the chapter's key block. */
   annotation?: string;
+  /** Time of day: 0 = blue hour (first chapter), 1 = first light (last). */
+  warmth?: number;
   /** Work chapter: the tower highlighted right now (from the scene or the title list). */
   activeGroup?: number | null;
   /** Work chapter: the pointer moved onto, or off, a tower. */
   onGroupHover?: (group: number | null) => void;
+  /** Finale: the floating piece has been put into its slot. */
+  piecePlaced?: boolean;
+  onPiecePlaced?: () => void;
   /** Work chapter: a tower was selected. */
   onGroupSelect?: (group: number) => void;
   /** Work chapter: the tower the camera dives into before its page opens. */
@@ -53,6 +97,7 @@ export type SceneProps = {
 };
 
 export default function Scene(props: SceneProps) {
+  const p = useMemo(() => palette(props.theme), [props.theme]);
   return (
     <Canvas
       dpr={[1, 2]}
@@ -61,7 +106,7 @@ export default function Scene(props: SceneProps) {
       // Swipes on touch screens move the story; don't let the canvas eat them.
       style={{ touchAction: "pan-y" }}
     >
-      <StageLights theme={props.theme} />
+      <StageLights theme={props.theme} warmth={props.warmth ?? 1} />
       <Blocks {...props} />
       <ContactShadows
         position={[0, -1.75, 0]}
@@ -69,24 +114,44 @@ export default function Scene(props: SceneProps) {
         far={4}
         blur={2.6}
         resolution={512}
-        opacity={palette(props.theme).shadowOpacity}
-        color={palette(props.theme).shadow}
+        opacity={p.shadowOpacity}
+        color={p.shadow}
       />
     </Canvas>
   );
 }
 
-function StageLights({ theme }: { theme: Theme }) {
-  const dark = theme === "dark";
+function StageLights({ theme, warmth }: { theme: Theme; warmth: number }) {
+  const p = useMemo(() => palette(theme), [theme]);
+  const key = useRef<THREE.DirectionalLight>(null);
+  const rim = useRef<THREE.DirectionalLight>(null);
+  const level = useRef(warmth);
+
+  // One damped number carries the time of day: the key light warms and climbs
+  // like a rising sun (highlights slide down the faces) while the patina rim
+  // light fades. Same lights every chapter, so nothing recompiles.
+  useFrame((_, dt) => {
+    level.current = prefersReducedMotion ? warmth : THREE.MathUtils.damp(level.current, warmth, 2.5, Math.min(dt, 1 / 20));
+    const w = level.current;
+    const k = key.current;
+    if (k) {
+      k.color.copy(p.keyCool).lerp(p.keyWarm, w);
+      k.position.set(lerp(5, 4, w), lerp(4.2, 7, w), 5);
+      k.intensity = lerp(p.key[0], p.key[1], w) / luma(k.color);
+    }
+    if (rim.current) rim.current.intensity = lerp(p.rimLevel[0], p.rimLevel[1], w) / luma(p.rim);
+  });
+
   return (
     <>
-      <ambientLight intensity={dark ? 0.35 : 0.25} />
-      <directionalLight position={[4, 7, 5]} intensity={dark ? 1.4 : 1.6} />
-      <directionalLight position={[-6, 2, -4]} intensity={dark ? 0.5 : 0.2} />
-      {/* A procedural studio for soft reflections: no HDR file to download. */}
+      <ambientLight intensity={p.ambient} />
+      <directionalLight ref={key} position={[5, 4.2, 5]} />
+      <directionalLight ref={rim} position={[-6, 2, -4]} color={p.rim} />
+      {/* A procedural studio for soft reflections: no HDR file to download.
+          Baked once: a warm top light and a patina side light. */}
       <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={2.2} position={[0, 6, 2]} scale={[10, 3, 1]} rotation-x={Math.PI / 2} />
-        <Lightformer form="rect" intensity={1.2} position={[-6, 1, 1]} scale={[4, 6, 1]} rotation-y={Math.PI / 2} />
+        <Lightformer form="rect" intensity={2.2} color="#FFF3E6" position={[0, 6, 2]} scale={[10, 3, 1]} rotation-x={Math.PI / 2} />
+        <Lightformer form="rect" intensity={1.2} color="#E3EFEC" position={[-6, 1, 1]} scale={[4, 6, 1]} rotation-y={Math.PI / 2} />
         <Lightformer form="rect" intensity={0.8} position={[6, 0, -2]} scale={[4, 6, 1]} rotation-y={-Math.PI / 2} />
         <Lightformer form="ring" intensity={1.5} position={[3, 3, 6]} scale={2} />
       </Environment>
@@ -116,6 +181,7 @@ const camGoalTarget = new THREE.Vector3();
 const tmpDir = new THREE.Vector3();
 const tmpCenter = new THREE.Vector3();
 
+const S_BLOCK = 0.36; // the formations' base block size
 const STAGGER = 0.55; // seconds from the first block leaving to the last
 const LIFT = 0.55;
 
@@ -129,6 +195,8 @@ function Blocks({
   onGroupSelect,
   focusGroup = null,
   groupLabels = [],
+  piecePlaced = false,
+  onPiecePlaced,
 }: SceneProps) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const group = useRef<THREE.Group>(null);
@@ -136,6 +204,7 @@ function Blocks({
   const calloutEl = useRef<HTMLDivElement>(null);
   const lines = useRef<THREE.LineSegments>(null);
   const { camera, size } = useThree();
+  const gl = useThree((s) => s.gl);
 
   const target = getFormation(formation);
   const colors = useMemo(() => palette(theme), [theme]);
@@ -147,6 +216,9 @@ function Blocks({
     return arr;
   }, [target]);
   const hoverGroup = useRef<number | null>(null);
+  // The last chapter's one bloom: a warm light inside the floating piece.
+  const bloomLight = useRef<THREE.PointLight>(null);
+  const bloomLevel = useRef(0);
   const markers = useRef<(THREE.Group | null)[]>([]);
 
   const geometry = useMemo(() => new RoundedBoxGeometry(1, 1, 1, 4, 0.1), []);
@@ -215,25 +287,54 @@ function Blocks({
     drag.current.yaw = 0;
   }, [formation, target, clock]);
 
+  // Finale: the floating piece can be dragged into the cube's empty slot.
+  // It moves on a plane facing the camera; let go near the slot and it snaps
+  // in. A plain tap or click flies it in, so touch screens get there too.
+  const piece = useRef({ dragging: false, startX: 0, startY: 0, point: new THREE.Vector3(), plane: new THREE.Plane(), placedAt: -1 });
+  const raycaster = useMemo(() => new THREE.Raycaster(), []);
+  const ndc = useMemo(() => new THREE.Vector2(), []);
+  const live = useRef({ target, onPiecePlaced });
+  live.current = { target, onPiecePlaced };
+
   // Keep the pointer in normalised coordinates for the parallax tilt.
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
       pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1;
+      const pc = piece.current;
+      const g = group.current;
+      if (pc.dragging && g) {
+        const r = gl.domElement.getBoundingClientRect();
+        ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+        raycaster.setFromCamera(ndc, camera);
+        if (raycaster.ray.intersectPlane(pc.plane, tmpCenter)) pc.point.copy(g.worldToLocal(tmpCenter));
+      }
       if (drag.current.active) {
         drag.current.yaw += (e.clientX - drag.current.lastX) * 0.006;
         drag.current.moved += Math.abs(e.clientX - drag.current.lastX);
         drag.current.lastX = e.clientX;
       }
     };
-    const onUp = () => (drag.current.active = false);
+    const onUp = (e: PointerEvent) => {
+      drag.current.active = false;
+      const pc = piece.current;
+      if (!pc.dragging) return;
+      pc.dragging = false;
+      navLock.current = false;
+      navLock.until = performance.now() + 400;
+      document.body.style.cursor = "";
+      const { target: tg, onPiecePlaced: placed } = live.current;
+      const tapped = Math.hypot(e.clientX - pc.startX, e.clientY - pc.startY) < 6;
+      const near = tg.slot ? pc.point.distanceTo(tmpVec.set(...tg.slot)) < 0.8 : false;
+      if (tapped || near) placed?.();
+    };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     return () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
     };
-  }, []);
+  }, [camera, gl, raycaster, ndc]);
 
   // The stage is centred and lifted above the text, which sits along the
   // bottom of the page: a little on wide screens, more on narrow ones.
@@ -325,7 +426,20 @@ function Blocks({
         if (target.action === i && !snap) {
           tmpQuat.setFromEuler(tmpEuler.set(t * 0.5, t * 0.7, 0.2));
         }
+        if (i === target.action && target.slot) {
+          if (piecePlaced) {
+            // Home: the piece completes the cube, with a small pop as it lands.
+            tmpVec.set(...target.slot);
+            tmpQuat.identity();
+            tmpScale.setScalar(S_BLOCK * (t - piece.current.placedAt < 0.35 ? 1.18 : 1));
+          } else if (piece.current.dragging) {
+            tmpVec.copy(piece.current.point);
+          }
+        }
         tmpColor.copy(target.accent[i] || lit ? colors.accent : colors.block);
+        // Lit from within: the floating piece, and a hovered tower in Work.
+        if (i === target.action) tmpColor.multiplyScalar(piecePlaced ? 1.15 : 1.35);
+        if (lit && !focusing) tmpColor.multiplyScalar(1.12);
 
         if (snap) {
           b.pos.copy(tmpVec);
@@ -351,6 +465,33 @@ function Blocks({
       m.setColorAt(i, b.color);
     }
     m.instanceMatrix.needsUpdate = true;
+    // three caches the bounding sphere it hit-tests against the first time the
+    // pointer touches the mesh, and never refreshes it: blocks that later move
+    // outside it can't be hovered or clicked. Drop it so the next hit test
+    // measures where the blocks are now (cheap for 64 instances).
+    m.boundingSphere = null;
+
+    // The bloom switches on once the piece has arrived; it lights the empty
+    // slot it belongs in. Always mounted, so the light count never changes.
+    const ai = target.action;
+    const pc = piece.current;
+    if (piecePlaced && pc.placedAt < 0) pc.placedAt = t;
+    if (!piecePlaced) pc.placedAt = -1;
+    // When the piece lands, the light bursts, then settles a little lower.
+    const goal =
+      ai === undefined || t < state.current[ai].releaseAt + 0.8
+        ? 0
+        : piecePlaced
+          ? t - pc.placedAt < 0.3
+            ? colors.bloom * 4
+            : colors.bloom * 0.8
+          : colors.bloom;
+    bloomLevel.current = snap ? goal : THREE.MathUtils.damp(bloomLevel.current, goal, 2.5, delta);
+    const bl = bloomLight.current;
+    if (bl) {
+      if (ai !== undefined) bl.position.copy(state.current[ai].pos);
+      bl.intensity = bloomLevel.current;
+    }
 
     // The callout rides on its block and flips sides near the right edge.
     const c = callout.current;
@@ -425,6 +566,21 @@ function Blocks({
   };
   const onDown = (e: ThreeEvent<PointerEvent>) => {
     drag.current.moved = 0;
+    const ai = target.action;
+    if (ai !== undefined && e.instanceId === ai && target.slot && !piecePlaced && group.current) {
+      e.stopPropagation();
+      const pc = piece.current;
+      pc.dragging = true;
+      pc.startX = e.clientX;
+      pc.startY = e.clientY;
+      pc.point.copy(state.current[ai].pos);
+      group.current.localToWorld(tmpCenter.copy(pc.point));
+      camera.getWorldDirection(tmpDir);
+      pc.plane.setFromNormalAndCoplanarPoint(tmpDir, tmpCenter);
+      navLock.current = true; // a drag here is not a swipe to the next chapter
+      document.body.style.cursor = "grabbing";
+      return;
+    }
     if (e.pointerType === "touch") return; // touch swipes navigate instead
     drag.current.active = true;
     drag.current.lastX = e.clientX;
@@ -433,7 +589,7 @@ function Blocks({
     if (drag.current.moved > 6 || e.instanceId === undefined || focusGroup !== null) return; // a drag, not a click
     const gi = groupOf[e.instanceId];
     if (gi >= 0) onGroupSelect?.(gi);
-    else if (e.instanceId === target.action) onAction?.();
+    else if (e.instanceId === target.action && !target.slot) onAction?.();
   };
 
   useEffect(() => () => void (document.body.style.cursor = ""), []);
@@ -450,6 +606,7 @@ function Blocks({
         frustumCulled={false}
       />
       <lineSegments ref={lines} geometry={lineGeometry} material={lineMaterial} frustumCulled={false} />
+      <pointLight ref={bloomLight} color={colors.spill} intensity={0} distance={3} decay={2} />
       {/* Work chapter: a pulsing marker on every tower says "this opens". The
           title list beside the scene is the keyboard and screen-reader route,
           so these stay out of the tab order. */}

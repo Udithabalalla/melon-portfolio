@@ -3,46 +3,50 @@
 @tailwind utilities;
 
 @layer base {
-  /* One explicit colour per semantic role (never text opacity), each
-     checked against WCAG on both the background and the card surface:
-       fg (headlines)   16.2:1 both themes
-       body (copy)      9.8:1 light · 10.6:1 dark
-       muted (labels)   6.0:1 light · 6.5:1 dark
-       accent / accent-2 (teal / violet)  ≥ 6.4:1
-       line-strong (interactive boundaries)  ≥ 3.1:1
-       line (decorative dividers)  intentionally quiet
+  /* Palette "First Light": ink and bone neutrals, a copper accent, and
+     verdigris (copper's patina) kept to light and atmosphere. One explicit
+     colour per semantic role (never text opacity), each checked against
+     WCAG on the background and the card surface:
+                         dark              light
+       fg (headlines)    16.4 / 15.0:1     15.9 / 17.1:1
+       body (copy)       11.2 / 10.3:1      9.8 / 10.5:1
+       muted (labels)     6.8 /  6.2:1      5.7 /  6.1:1
+       accent (copper)    8.3 /  7.6:1      5.6 /  6.0:1
+       accent-2 (patina)  8.6 /  7.9:1      5.9 /  6.3:1   (light, /classic text)
+       line-strong        3.7 /  3.4:1      3.2 /  3.4:1   (interactive boundaries)
+       line               decorative, intentionally quiet
      The theme swaps surface and ink; the design's meaning stays the same. */
   :root,
   [data-theme="dark"] {
     color-scheme: dark;
-    --bg: 23 24 22; /* Ink #171816 */
-    --surface: 31 32 29;
-    --fg: 245 244 240; /* warm white */
-    --body: 201 200 194;
-    --muted: 157 156 150;
-    --line: 47 48 44;
-    --line-strong: 107 108 103;
-    --accent: 111 198 184; /* teal, lifted for dark */
-    --accent-2: 184 162 222; /* violet, lifted for dark */
+    --bg: 18 20 23; /* graphite ink #121417 */
+    --surface: 26 29 33;
+    --fg: 244 241 234; /* bone */
+    --body: 206 201 191;
+    --muted: 161 156 146;
+    --line: 42 46 51;
+    --line-strong: 107 112 120;
+    --accent: 229 158 118; /* copper #E59E76 */
+    --accent-2: 141 186 178; /* verdigris #8DBAB2 */
     --grain-opacity: 0.035;
-    --hero-glow: rgba(111, 198, 184, 0.07);
-    --lens-glow: rgba(245, 244, 240, 0.05);
+    --hero-glow: rgba(229, 158, 118, 0.07);
+    --lens-glow: rgba(244, 241, 234, 0.05);
   }
 
   [data-theme="light"] {
     color-scheme: light;
-    --bg: 245 244 240; /* Paper #F5F4F0 */
-    --surface: 251 250 247;
-    --fg: 23 24 22; /* Ink #171816 */
-    --body: 61 62 58;
-    --muted: 92 93 88;
-    --line: 214 212 205;
-    --line-strong: 138 137 132;
-    --accent: 14 98 88; /* muted teal #0E6258 */
-    --accent-2: 105 74 145; /* muted violet #694A91 */
+    --bg: 245 242 236; /* bone paper #F5F2EC */
+    --surface: 252 250 246;
+    --fg: 22 24 27; /* ink #16181B */
+    --body: 59 61 64;
+    --muted: 94 95 97;
+    --line: 221 216 207;
+    --line-strong: 138 135 127;
+    --accent: 154 74 36; /* copper #9A4A24 */
+    --accent-2: 47 102 94; /* verdigris #2F665E */
     --grain-opacity: 0.012;
-    --hero-glow: rgba(14, 98, 88, 0.04);
-    --lens-glow: rgba(23, 24, 22, 0.035);
+    --hero-glow: rgba(154, 74, 36, 0.04);
+    --lens-glow: rgba(22, 24, 27, 0.035);
   }
 
   html {
@@ -76,8 +80,14 @@
   }
 
   ::selection {
-    background: rgb(var(--fg));
+    background: rgb(var(--accent));
     color: rgb(var(--bg));
+  }
+
+  /* Keyboard focus: a fine copper ring (non-text contrast 8.3:1 / 5.6:1). */
+  :focus-visible {
+    outline: 1px solid rgb(var(--accent));
+    outline-offset: 3px;
   }
 }
 
@@ -143,6 +153,14 @@
       background: radial-gradient(45% 55% at 50% 38%, var(--story-glow), transparent 70%);
     }
   }
+  /* StageGlow cross-fades these: cool blue-hour air early in the story,
+     copper light later, and one bloom at the last chapter. */
+  .story-glow-dawn {
+    --story-glow: var(--glow-dawn);
+  }
+  .story-glow-bloom {
+    --story-glow: var(--glow-bloom);
+  }
 
   /* The words along the bottom get a backdrop that fades up into the stage,
      so blocks never sit under body copy. */
@@ -181,6 +199,10 @@
     color: transparent;
     -webkit-text-stroke: 1px var(--numeral);
     font-variant-numeric: tabular-nums;
+    transition: -webkit-text-stroke-color 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [data-bloom="true"] .story-numeral {
+    -webkit-text-stroke-color: rgb(var(--accent) / 0.45);
   }
   @media (min-width: 1024px) {
     .story-numeral {
@@ -255,6 +277,7 @@
     border-radius: 9999px;
     border: 1px solid rgb(var(--fg));
     background: rgb(var(--accent));
+    box-shadow: 0 0 0 3px rgb(var(--bg) / 0.8), 0 0 10px rgb(var(--accent) / var(--halo));
     opacity: 0;
     animation: callout-in 0.5s ease 1.1s forwards;
   }
@@ -285,7 +308,7 @@
     color: rgb(var(--fg));
     padding: 4px 6px;
     margin: -4px -6px;
-    background: rgb(var(--bg) / 0.72);
+    background: rgb(var(--bg) / 0.92);
     backdrop-filter: blur(4px);
     opacity: 0;
     animation: callout-in 0.6s ease 1.7s forwards;
@@ -340,7 +363,7 @@
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: rgb(var(--fg));
-    background: rgb(var(--bg) / 0.72);
+    background: rgb(var(--bg) / 0.92);
     backdrop-filter: blur(4px);
     border: 1px solid rgb(var(--line));
     transition: border-color 0.3s ease, color 0.3s ease;
@@ -371,7 +394,7 @@
     height: 12px;
     border-radius: 9999px;
     background: rgb(var(--accent));
-    box-shadow: 0 0 0 3px rgb(var(--bg) / 0.8);
+    box-shadow: 0 0 0 3px rgb(var(--bg) / 0.8), 0 0 10px rgb(var(--accent) / var(--halo));
   }
   .marker-ring::after {
     content: "";
@@ -440,15 +463,26 @@
 
 :root,
 [data-theme="dark"] {
-  --story-glow: rgba(245, 244, 240, 0.06);
-  --numeral: rgba(245, 244, 240, 0.24);
+  --story-glow: rgba(229, 158, 118, 0.08);
+  --glow-dawn: rgba(141, 186, 178, 0.06);
+  --glow-bloom: rgba(229, 158, 118, 0.044);
+  --numeral: rgba(244, 241, 234, 0.22);
+  --halo: 0.35;
+  --cover-glow: rgba(229, 158, 118, 0.26);
 }
 [data-theme="light"] {
-  --story-glow: rgba(255, 255, 255, 0.9);
-  --numeral: rgba(23, 24, 22, 0.2);
+  --story-glow: rgba(255, 242, 227, 0.9);
+  --glow-dawn: rgba(241, 249, 247, 0.9);
+  --glow-bloom: rgba(255, 226, 200, 0.5);
+  --numeral: rgba(22, 24, 27, 0.18);
+  --halo: 0.22;
+  --cover-glow: rgba(154, 74, 36, 0.12);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .story-numeral {
+    transition: none;
+  }
   .marker {
     animation: none;
     opacity: 1;

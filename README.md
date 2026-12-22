@@ -76,6 +76,23 @@ buttons, with a hairline that draws itself on hover (`.link-line`).
 - **Moving through it:** wheel or trackpad (one step per gesture), swipe,
   arrow keys / Space / Home / End, the chapter ruler, the Index sheet, or Play
   (8 s per chapter). Each chapter has its own URL hash, e.g. `/#research`.
+- **Light that tells the story:** `warmth = chapter / 8` takes the stage from
+  cool blue hour (verdigris air, a low cool key light) to warm first light (a
+  copper glow, the key light climbed like a rising sun): [`StageGlow`](src/components/career/StageGlow.tsx)
+  and `StageLights` in Scene.tsx. Case studies open in the light of the
+  chapter they belong to (`warmthForProject`).
+- **Opening:** on the way in, the blocks first spell **UB** with the line
+  "Every product starts as scattered pieces." (`opening` in story.ts, the
+  `initials` formation), then break into the story. Once per browser session,
+  never on deep links or with reduced motion; any scroll, key or click skips it.
+- **Lessons and proof points:** each chapter can carry a `lesson` (set under
+  the headline as a serif pull-quote) and a `proof` fact from `about.stats`
+  (counted up in the detail column). Lessons come from the case studies' own
+  words; the Freelance and Product lines are written from the experience notes.
+- **Finale:** in the last chapter, drag the copper piece into the cube's empty
+  corner (or tap it) and it snaps in, the light bursts, and the contact options
+  take over the detail column. Email stays visible throughout for anyone who
+  doesn't play.
 - Reduced motion: blocks and camera jump straight to each form.
 
 ## Editing content
@@ -174,19 +191,27 @@ and prev/next project navigation.
   ([`tailwind.config.js`](tailwind.config.js)). The theme swaps surface and
   ink; it never changes the meaning of the design.
 
+  Palette **"First Light"**: ink and bone neutrals carry almost every pixel;
+  **copper** is the one accent (the serif word in each headline, the active
+  ruler step, markers, links on hover, focus ring, selection, single 3D
+  blocks); **verdigris**, copper's patina, is kept to light and atmosphere
+  (the blue-hour glow, the 3D rim light) and /classic secondary accents.
+
   | Token | Role | Light | Dark |
   |---|---|---|---|
-  | `ink` | page background | Paper `#F5F4F0` | Ink `#171816` |
-  | `surface` | cards, caption | `#FBFAF7` | `#1F201D` |
-  | `paper` | headlines | Ink `#171816` | warm white `#F5F4F0` |
-  | `body` | paragraphs, bullets | `#3D3E3A` | `#C9C8C2` |
-  | `muted` | labels, metadata | `#5C5D58` | `#9D9C96` |
-  | `accent` / `accent-2` | links, active states / secondary | teal `#0E6258` / violet `#694A91` | `#6FC6B8` / `#B8A2DE` |
-  | `line-strong` | interactive boundaries | `#8A8984` | `#6B6C67` |
-  | `line` | decorative dividers | `#D6D4CD` | `#2F302C` |
+  | `ink` | page background | bone `#F5F2EC` | graphite `#121417` |
+  | `surface` | cards, caption | `#FCFAF6` | `#1A1D21` |
+  | `paper` | headlines | ink `#16181B` | bone `#F4F1EA` |
+  | `body` | paragraphs, bullets | `#3B3D40` | `#CEC9BF` |
+  | `muted` | labels, metadata | `#5E5F61` | `#A19C92` |
+  | `accent` / `accent-2` | copper / verdigris | `#9A4A24` / `#2F665E` | `#E59E76` / `#8DBAB2` |
+  | `line-strong` | interactive boundaries | `#8A877F` | `#6B7078` |
+  | `line` | decorative dividers | `#DDD8CF` | `#2A2E33` |
 
   Every text role clears WCAG AA on both the background and the card surface
-  (body ≈ 10:1, labels ≈ 6:1, accents ≥ 6.4:1; interactive boundaries ≥ 3:1).
+  (headlines ≥ 15:1, body ≥ 9.7:1, labels ≥ 5.7:1, copper ≥ 5.5:1;
+  interactive boundaries ≥ 3.2:1), including at the brightest point of the
+  stage glow and on the label backdrops over the 3D scene.
   Don't tint text with opacity (`text-paper/80`); pick the role instead.
 - Buttons: dark fill with light text in light mode, light fill with dark text
   in dark mode (`bg-paper text-ink`).
@@ -194,7 +219,7 @@ and prev/next project navigation.
   clear behind them, so decoration never sits under body copy or labels.
 - The story field ([`StoryField.tsx`](src/components/story/StoryField.tsx))
   recolours live on theme switch with the same roles in both themes: mostly
-  neutral ink particles, a minority in teal and violet, pulses in teal. Light
+  neutral ink particles, a minority in copper and verdigris, pulses in copper. Light
   mode is quieter: about half the particles, finer crisp dots, lower opacity.
 - ⚠️ Editing `tailwind.config.js` requires a **dev-server restart** to recompile
   the color tokens (Vite doesn't hot-reload that file).

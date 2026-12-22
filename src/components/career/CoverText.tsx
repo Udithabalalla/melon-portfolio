@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import type { Chapter } from "../../data/story";
 import { contact, projects, site } from "../../data/content";
 import { EASE } from "../../lib/motion";
+import { CountUp } from "../ui/CountUp";
 
 const column = (delay: number): Variants => ({
   hidden: {},
@@ -75,6 +76,16 @@ export function ChapterHeadline({ chapter, index, count, subtitle }: HeadlinePro
           </motion.span>
         </span>
       </h1>
+      {chapter.lesson && (
+        <motion.p variants={item} className="mt-5 hidden max-w-[46ch] items-baseline gap-4 sm:flex">
+          <span className="shrink-0 text-[10px] font-medium uppercase tracking-[0.22em] text-muted">
+            {chapter.id === "next" ? "How I work" : "Lesson"}
+          </span>
+          <span className="font-serif text-[1.15rem] italic leading-snug text-body md:text-[1.3rem]">
+            “{chapter.lesson}”
+          </span>
+        </motion.p>
+      )}
       {subtitle && (
         <motion.div variants={item} className="mt-4 hidden min-h-[3.2em] max-w-[52ch] text-[15px] leading-relaxed text-body sm:block">
           <AnimatePresence mode="wait" initial={false}>
@@ -98,18 +109,31 @@ export function ChapterHeadline({ chapter, index, count, subtitle }: HeadlinePro
 type DetailProps = {
   chapter: Chapter;
   isLast: boolean;
+  /** Last chapter: the visitor has put the final piece into the cube. */
+  placed?: boolean;
   /** Opens a case study with the story's transition. */
   onOpenProject: (slug: string) => void;
 };
 
-export function ChapterDetail({ chapter, isLast, onOpenProject }: DetailProps) {
+export function ChapterDetail({ chapter, isLast, placed = false, onOpenProject }: DetailProps) {
   // On small screens long copy starts folded so the 3D stage keeps its room.
   const [expanded, setExpanded] = useState(false);
   const long = chapter.body.length > 170;
   const socials = contact.socials.filter((s) => s.href && s.href !== "#" && !s.href.startsWith("mailto:"));
 
+  // After the hooks above: the finale swaps this column for the contact reveal.
+  if (isLast && placed) return <ContactReveal />;
+
   return (
     <motion.div variants={column(0.25)} initial="hidden" animate="show" exit="exit">
+      {chapter.proof && (
+        <motion.p variants={item} className="mb-4 flex items-baseline gap-3">
+          <CountUp value={chapter.proof.value} className="font-display text-[2.4rem] font-medium leading-none tracking-tight text-paper" />
+          <span className="max-w-[16ch] text-[11px] font-medium uppercase leading-snug tracking-[0.2em] text-muted">
+            {chapter.proof.label}
+          </span>
+        </motion.p>
+      )}
       <motion.p variants={item} className="text-[11px] font-medium uppercase leading-relaxed tracking-[0.2em] text-muted">
         <span className="text-paper">{chapter.period}</span>
         <span aria-hidden> · </span>
@@ -186,7 +210,7 @@ export function ChapterDetail({ chapter, isLast, onOpenProject }: DetailProps) {
                 {s.label}
               </a>
             ))}
-            <span className="hidden sm:inline">Or select the floating piece.</span>
+            <span className="hidden sm:inline">Or drag the copper piece into its place.</span>
           </div>
         </motion.div>
       )}
@@ -249,6 +273,59 @@ export function WorkList({ active, onHover, onOpen }: WorkListProps) {
           </li>
         ))}
       </motion.ol>
+    </motion.div>
+  );
+}
+
+/**
+ * The finale's reward: once the last piece is in the cube, the contact
+ * options take the stage.
+ */
+function ContactReveal() {
+  const [copied, setCopied] = useState(false);
+  const socials = contact.socials.filter((s) => s.href && s.href !== "#" && !s.href.startsWith("mailto:"));
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(site.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable: the address is on screen to copy by hand */
+    }
+  };
+  return (
+    <motion.div variants={column(0.15)} initial="hidden" animate="show" exit="exit">
+      <p className="sr-only" role="status">
+        The cube is complete. Contact options are shown.
+      </p>
+      <motion.p variants={item} className="text-[11px] font-medium uppercase tracking-[0.2em] text-muted">
+        <span className="text-paper">The cube is complete</span>
+        <span aria-hidden> · </span>
+        Thank you for reading
+      </motion.p>
+      <motion.p variants={item} className="mt-3 font-display text-[clamp(1.6rem,2.6vw,2.3rem)] font-medium leading-tight tracking-tight text-paper">
+        Let's build what's next.
+      </motion.p>
+      <motion.div variants={item} className="mt-5 flex flex-wrap items-baseline gap-x-5 gap-y-2">
+        <a
+          href={`mailto:${site.email}`}
+          className="link-line is-active font-display text-[clamp(1.2rem,1.9vw,1.5rem)] tracking-tight text-paper hover:text-accent"
+        >
+          {site.email}
+        </a>
+        <button type="button" onClick={copy} className="link-line text-[11px] font-medium uppercase tracking-[0.2em] text-muted hover:text-paper">
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </motion.div>
+      {socials.length > 0 && (
+        <motion.div variants={item} className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+          {socials.map((s) => (
+            <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="link-line hover:text-paper">
+              {s.label}
+            </a>
+          ))}
+        </motion.div>
+      )}
     </motion.div>
   );
 }

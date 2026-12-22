@@ -52,10 +52,10 @@ const forViewport = (s: Scene, narrow: boolean): Scene =>
     : s;
 
 // The theme changes the ink, not the meaning: in both themes most particles
-// are neutral ink, a minority carry the two accents, and pulses are teal.
+// are neutral ink, a minority carry copper and verdigris, and pulses are copper.
 // Light mode is quieter: fewer, finer, crisper, lower-opacity marks on paper.
 type Palette = {
-  colors: number[][]; // ink, teal, violet
+  colors: number[][]; // ink, copper, verdigris
   highlight: number[]; // pulses and clicks
   additive: boolean;
   alpha: number;
@@ -66,8 +66,8 @@ type Palette = {
 };
 const PALETTES: Record<Theme, Palette> = {
   dark: {
-    colors: [[0.96, 0.957, 0.94], [0.435, 0.776, 0.722], [0.722, 0.635, 0.871]],
-    highlight: [0.435, 0.776, 0.722],
+    colors: [[0.957, 0.945, 0.918], [0.898, 0.62, 0.463], [0.553, 0.729, 0.698]],
+    highlight: [0.898, 0.62, 0.463],
     additive: true,
     alpha: 0.8,
     size: 1,
@@ -76,8 +76,8 @@ const PALETTES: Record<Theme, Palette> = {
     quietFloor: 0.08,
   },
   light: {
-    colors: [[0.09, 0.094, 0.086], [0.055, 0.384, 0.345], [0.412, 0.29, 0.569]],
-    highlight: [0.055, 0.384, 0.345],
+    colors: [[0.086, 0.094, 0.106], [0.604, 0.29, 0.141], [0.184, 0.4, 0.369]],
+    highlight: [0.604, 0.29, 0.141],
     additive: false,
     alpha: 0.55,
     size: 0.75,
@@ -193,7 +193,7 @@ void main() {
   float spark = step(0.985, aRand.y);
   gl_PointSize = uPointSize * depth * (0.6 + aRand.z * 0.9) * (1.0 + pulse * 0.9 + ring * 0.8 + spark * 0.6);
 
-  // Colour roles: mostly neutral ink, then teal, then violet.
+  // Colour roles: mostly neutral ink, then copper, then verdigris.
   vec3 col = aRand.w < 0.62 ? uColorA : (aRand.w < 0.82 ? uColorB : uColorC);
   vColor = mix(col, uHighlight, clamp(pulse * 0.6 + ring * 0.5 + spark * 0.5, 0.0, 1.0));
 

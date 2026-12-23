@@ -1,0 +1,53 @@
+/* Scene 01. Construction arcs: thin, dotted, never drawn by the pen. */
+.ideas-arc {
+  fill: none;
+  stroke: rgb(var(--ink-line));
+  stroke-width: calc(0.9px * var(--pen-w));
+  stroke-opacity: 0.45;
+  stroke-linecap: round;
+}
+.ideas-arc-dotted {
+  stroke-dasharray: 0.5 4.5;
+  stroke-width: calc(1.1px * var(--pen-w));
+}
+
+/* On wide screens the About copy hangs here instead. */
+.ideas-wall {
+  visibility: hidden;
+}
+.is-compact .ideas-wall {
+  visibility: visible;
+}
+
+.ideas-stats {
+  gap: 1.8em;
+  margin-top: 1.6em;
+}
+/* In a short window the labels would wrap into the plant and the laptop. */
+@media (max-height: 760px) {
+  .story-stage:not(.is-compact) .ideas-stats {
+    gap: 1.2em;
+  }
+  .story-stage:not(.is-compact) .ideas-stats dt {
+    white-space: nowrap;
+  }
+}
+
+/* In the small panel each number sits beside its label, to save a line. */
+.is-compact .ideas-stats {
+  gap: 0.9em;
+  margin-top: 0.8em;
+}
+.is-compact .ideas-stats > div {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.45em;
+}
+.is-compact .ideas-stats dt {
+  font-size: 12px;
+  line-height: 1.3;
+}
+.is-compact .ideas-stats dd {
+  font-size: 1.6rem;
+}

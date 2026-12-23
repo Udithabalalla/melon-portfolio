@@ -1,0 +1,778 @@
+/* Case studies. The home page's paper, ink and type, on a page that simply
+   scrolls down. */
+
+.case {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  min-height: 100svh;
+  background: rgb(var(--bg));
+  color: rgb(var(--fg));
+  --k: 1;
+  --pen-w: 1;
+  --edge: max(clamp(20px, 7.5vw, 150px), calc((100vw - 1680px) / 2));
+}
+.case-edge {
+  padding-inline: var(--edge);
+}
+
+/* ── Type ──────────────────────────────────────────────── */
+.case-serif {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.case-hand {
+  font-family: "La Belle Aurore", cursive;
+  line-height: 1.1;
+}
+.case-label {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--muted));
+}
+.case-label .eyebrow-line {
+  width: 3.5em;
+  flex: none;
+}
+.case-prose {
+  max-width: 33em;
+  font-size: 17px;
+  line-height: 1.7;
+  color: rgb(var(--body));
+  text-wrap: pretty;
+}
+@media (min-width: 768px) {
+  .case-prose {
+    font-size: 18px;
+  }
+}
+
+/* ── Header ────────────────────────────────────────────── */
+.case-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.2vw, 2rem);
+  height: 64px;
+  font-size: 14px;
+  color: rgb(var(--body));
+  background: linear-gradient(rgb(var(--bg)) 72%, rgb(var(--bg) / 0));
+}
+.case-header .brand {
+  color: rgb(var(--fg));
+}
+.case-count {
+  display: none;
+  color: rgb(var(--muted));
+}
+.case-count span {
+  color: rgb(var(--fg));
+}
+.case-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7em;
+  min-height: 44px;
+}
+.case-arrow-back {
+  rotate: 180deg;
+}
+@media (min-width: 768px) {
+  .case-header {
+    height: 88px;
+  }
+  .case-count {
+    display: block;
+  }
+}
+@media (hover: hover) {
+  .case-back:hover {
+    color: rgb(var(--fg));
+  }
+  .case-back:hover .arrow,
+  .case-previous:hover .arrow {
+    transform: translateX(4px);
+  }
+}
+
+/* ── Title and facts ───────────────────────────────────── */
+.case-hero {
+  padding-top: 116px;
+}
+@media (max-width: 479px) {
+  .case-hero > .case-label {
+    gap: 0.8em;
+    font-size: 11px;
+  }
+  .case-hero .eyebrow-line {
+    width: 1.8em;
+  }
+}
+.case-title {
+  overflow: hidden;
+  max-width: 13em;
+  margin-top: 0.2em;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+  font-size: clamp(2.6rem, 6.1vw, 6.4rem);
+  line-height: 0.99;
+}
+.case-title > span {
+  display: block;
+}
+.case-standfirst {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  color: rgb(var(--body));
+}
+.case-standfirst > p:first-child {
+  max-width: 33em;
+  font-size: 17px;
+  line-height: 1.55;
+}
+.case-standfirst .case-hand {
+  display: none;
+}
+.case-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1.5rem;
+  margin-top: 4.5rem;
+}
+.case-facts > div {
+  padding-top: 20px;
+}
+.case-facts dd {
+  margin-top: 0.5rem;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgb(var(--body));
+}
+@media print, (min-width: 768px) {
+  .case-hero {
+    padding-top: clamp(132px, 17vh, 190px);
+  }
+  .case-standfirst > p:first-child {
+    font-size: 19px;
+  }
+  .case-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+  }
+  .case-facts dd {
+    font-size: 15px;
+  }
+}
+@media (min-width: 1024px) {
+  .case-standfirst .case-hand {
+    display: block;
+    flex: none;
+    margin-right: clamp(2.5rem, 6vw, 5.5rem);
+    font-size: 30px;
+    color: rgb(var(--fg));
+    rotate: -7deg;
+  }
+}
+
+/* ── Sheets of paper ───────────────────────────────────── */
+.case-sheet {
+  position: relative;
+}
+.case-sheet > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.case-sheet-wash {
+  z-index: -1;
+}
+.is-live > .case-sheet-wash {
+  animation: case-wash 9s ease-in-out infinite alternate;
+}
+@keyframes case-wash {
+  to { transform: scale(1.06) rotate(1.5deg); }
+}
+.case-sheet > img {
+  display: block;
+  width: 100%;
+}
+[data-theme="dark"] .case-sheet > img {
+  filter: brightness(0.86);
+}
+.case-stroke {
+  stroke-dasharray: 1 1.1;
+  stroke-dashoffset: 1;
+}
+.case-bloom {
+  opacity: 0;
+}
+.is-drawn .case-stroke {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s cubic-bezier(0.45, 0, 0.25, 1) calc(var(--i, 0) * 0.13s);
+}
+.is-drawn .case-bloom {
+  opacity: 1;
+  transition: opacity 0.9s ease calc(var(--i, 0) * 0.13s + 0.2s);
+}
+.case-guide {
+  fill: none;
+  stroke: rgb(var(--ink-line));
+  stroke-opacity: 0.6;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 5;
+}
+.case-guide-violet {
+  stroke: rgb(var(--violet));
+  stroke-opacity: 1;
+  stroke-width: 1.9;
+}
+.case-letters {
+  font-weight: 700;
+  font-size: 58px;
+  letter-spacing: 0.52em;
+  fill: rgb(var(--ink-line));
+}
+.case-letters-blur {
+  fill: rgb(var(--shade));
+  fill-opacity: 0.3;
+}
+
+.case-cover {
+  margin-top: 5rem;
+}
+.case-cover img {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: left top;
+}
+.case-plate {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.75rem 1.5rem 2rem;
+}
+.case-plate-name {
+  font-size: clamp(2.4rem, 7.4vw, 7.4rem);
+  line-height: 0.98;
+}
+.case-motif {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.case-cover figcaption,
+.case-figure figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgb(var(--muted));
+}
+figcaption .case-hand {
+  flex: none;
+  font-size: 24px;
+  color: rgb(var(--fg));
+  rotate: -4deg;
+}
+.case-cover figcaption > :last-child {
+  margin-left: auto;
+}
+@media print, (min-width: 768px) {
+  .case-cover {
+    margin-top: 6rem;
+  }
+  .case-cover img,
+  .case-plate {
+    aspect-ratio: 21 / 9;
+  }
+  .case-plate {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: 0 4.5% 0 5.5%;
+  }
+  .case-plate-name {
+    max-width: 4.5em;
+  }
+  .case-motif {
+    width: 56%;
+  }
+}
+
+/* ── Contents ──────────────────────────────────────────── */
+.case-aside {
+  display: none;
+}
+.case-contents {
+  margin-bottom: 4rem;
+  border-block: 1px solid rgb(var(--line));
+}
+.case-contents summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  cursor: pointer;
+  list-style: none;
+}
+.case-contents summary::-webkit-details-marker {
+  display: none;
+}
+.case-contents summary svg {
+  width: 16px;
+  transition: rotate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.case-contents[open] summary svg {
+  rotate: 45deg;
+}
+.case-contents ol {
+  padding-bottom: 1rem;
+}
+.case-contents a,
+.case-rail a {
+  display: flex;
+  gap: 0.7em;
+  color: rgb(var(--muted));
+}
+.case-contents a {
+  padding-block: 0.6rem;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.case-entry-number {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.case-contents a[aria-current],
+.case-rail a[aria-current],
+.case-rail a:hover {
+  color: rgb(var(--fg));
+}
+
+/* ── The article ───────────────────────────────────────── */
+.case-body {
+  margin-top: 5rem;
+}
+.case-block {
+  position: relative;
+  scroll-margin-top: 128px;
+}
+/* Focused only to carry on from here after a jump; it is not a control. */
+.case-block:focus {
+  outline: none;
+}
+.case-block + .case-block {
+  margin-top: 5rem;
+}
+.case-lead .case-serif {
+  max-width: 22.5em;
+  margin-top: 1.25rem;
+  font-size: clamp(1.6rem, 2.35vw, 2.2rem);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.case-heading {
+  display: block;
+  max-width: 16em;
+  font-size: clamp(2.1rem, 3.1vw, 2.9rem);
+  line-height: 1.06;
+}
+.case-section .case-heading {
+  margin-top: 0.4em;
+}
+.case-heading + .case-prose,
+h2 + .case-prose {
+  margin-top: 1.35rem;
+}
+.case-points {
+  counter-reset: point;
+  max-width: 33em;
+  margin-top: 1.75rem;
+  display: grid;
+  gap: 1.4rem;
+}
+.case-points li {
+  counter-increment: point;
+  position: relative;
+  padding-left: 2.4em;
+}
+.case-points li::before {
+  content: counter(point);
+  position: absolute;
+  left: 0;
+  top: 0.02em;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: 1.7em;
+  line-height: 1;
+  color: rgb(var(--violet));
+}
+.case-figure {
+  margin-top: 3rem;
+}
+.case-note {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: absolute;
+  right: 0;
+  top: 0.35rem;
+  font-size: 23px;
+  white-space: nowrap;
+  rotate: -5deg;
+}
+.case-note svg {
+  display: none;
+}
+.case-note-arc {
+  stroke: rgb(var(--ink-line));
+  stroke-opacity: 0.55;
+  stroke-linecap: round;
+}
+
+@media (min-width: 1024px) {
+  .case-body {
+    display: grid;
+    grid-template-columns: clamp(216px, 19vw, 300px) minmax(0, 1fr);
+    column-gap: clamp(3rem, 5.6vw, 6.5rem);
+    margin-top: 9rem;
+  }
+  .case-contents {
+    display: none;
+  }
+  .case-aside {
+    display: block;
+  }
+  .case-rail {
+    position: sticky;
+    top: clamp(104px, 15vh, 150px);
+    padding-left: 36px;
+    font-size: 14px;
+    line-height: 1.38;
+  }
+  .case-rail ol {
+    position: relative;
+    margin-top: 1rem;
+  }
+  .case-rail li {
+    --gap: clamp(3px, 0.8vh, 8px);
+    position: relative;
+    padding-block: var(--gap);
+  }
+  /* The dot on the line, 8px into the rail, level with its entry's first row. */
+  .case-stop {
+    position: absolute;
+    left: -31px;
+    top: calc(var(--gap) + 0.69em - 3px);
+    width: 6px;
+    height: 6px;
+    border: 1px solid rgb(var(--line-strong));
+    border-radius: 50%;
+    background: rgb(var(--bg));
+    transition: background-color 0.4s ease, border-color 0.4s ease;
+  }
+  .case-stop.is-reached {
+    border-color: rgb(var(--ink-line));
+    background: rgb(var(--ink-line));
+  }
+  .case-block + .case-block {
+    margin-top: 7rem;
+  }
+  .case-block + .case-part {
+    margin-top: 5.5rem;
+  }
+}
+/* Room for the notes in the margin itself. */
+@media (min-width: 1280px) {
+  .case-note {
+    left: 40rem;
+    right: auto;
+    top: 0.2rem;
+    font-size: 28px;
+  }
+  .case-note svg {
+    display: block;
+    width: 52px;
+  }
+  .case-lead .case-note {
+    left: auto;
+    right: 0;
+    top: -0.8rem;
+  }
+}
+
+/* ── Between projects ──────────────────────────────────── */
+.case-more {
+  display: grid;
+  gap: 4.5rem;
+  margin-top: 7rem;
+}
+.case-previous-title {
+  display: block;
+  max-width: 13em;
+  margin-top: 0.75rem;
+  font-size: 1.6rem;
+  line-height: 1.14;
+}
+.case-next {
+  display: grid;
+  gap: 2.5rem;
+}
+.case-next-title {
+  display: block;
+  max-width: 11em;
+  margin-top: 1rem;
+  font-size: clamp(2.3rem, 4.2vw, 4.2rem);
+  line-height: 1.02;
+}
+.case-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  margin-top: 1.5rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgb(var(--line-strong));
+  font-size: 15px;
+}
+.case-next-sheet > img {
+  aspect-ratio: 5 / 3;
+  object-fit: cover;
+  object-position: left top;
+}
+.case-next-sheet > .case-motif {
+  position: static;
+  width: 100%;
+  height: auto;
+  padding: 1.25rem;
+}
+.case-next-sheet {
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (min-width: 1024px) {
+  .case-more {
+    grid-template-columns: minmax(0, 3.4fr) minmax(0, 8.6fr);
+    column-gap: 4rem;
+    margin-top: 13rem;
+  }
+  .case-previous {
+    align-self: end;
+  }
+  .case-next {
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 27vw, 24rem);
+    align-items: center;
+  }
+  .case-next-sheet {
+    transform: rotate(2.5deg);
+  }
+}
+@media (hover: hover) {
+  .case-next:hover .case-next-sheet {
+    transform: rotate(0.8deg);
+  }
+}
+.case-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-top: 7rem;
+  padding-block: 2rem;
+  font-size: 14px;
+  color: rgb(var(--muted));
+}
+.case-footer span {
+  margin-right: auto;
+}
+.case-footer a:hover {
+  color: rgb(var(--fg));
+}
+
+/* ── The line ──────────────────────────────────────────── */
+/* Over the washes, under everything that is read. */
+.case-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  overflow: visible;
+  pointer-events: none;
+}
+/* Covers the dot it has just reached. */
+.case-tip {
+  z-index: 1;
+  pointer-events: none;
+}
+.case-line .ink {
+  --w: 1.5;
+}
+.case-dot {
+  opacity: 0;
+  fill: rgb(var(--ink-line));
+  transition: opacity 0.4s ease;
+}
+.case-line .is-on {
+  opacity: 1;
+}
+
+@media (max-width: 1023px) {
+  .case-tip::before {
+    width: 40px;
+    height: 40px;
+  }
+  .case-tip::after {
+    width: 10px;
+    height: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case *,
+  .case *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ── On paper ──────────────────────────────────────────── */
+@page case {
+  margin: 16mm 18mm;
+}
+@media print {
+  /* Ink on white, whichever theme is on the screen. */
+  :root:has(.case) {
+    color-scheme: light;
+    --bg: 255 255 255;
+    --fg: 18 17 22;
+    --body: 60 58 66;
+    --muted: 90 88 98;
+    --line: 214 211 204;
+    --line-strong: 138 135 145;
+    --violet: 143 120 238;
+    --wash: 226 219 250;
+    --shade: 150 147 158;
+    --ink-line: 22 21 26;
+  }
+  .case {
+    page: case;
+    --edge: 0px;
+    min-height: 0;
+    overflow: visible;
+    print-color-adjust: exact;
+  }
+
+  /* Nothing waits to be scrolled to, or fades into its place. */
+  body:has(.case),
+  .case * {
+    transition: none !important;
+    animation: none !important;
+  }
+  .case-hero > *,
+  .case-title > span,
+  .case-cover,
+  .case-block {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .case-stroke {
+    stroke-dashoffset: 0;
+  }
+  .case-bloom {
+    opacity: 1;
+  }
+
+  /* The line and the sheets' edges are measured on the screen, and the rest is for getting around. */
+  .case-line,
+  .case-tip,
+  .case-sheet > svg,
+  .case-back,
+  .case-header button,
+  .case-standfirst .case-hand,
+  .case-aside,
+  .case-contents,
+  .case-more,
+  .case-footer a {
+    display: none;
+  }
+  .case-sheet > img,
+  .case-plate {
+    border: 1px solid rgb(var(--line));
+    filter: none !important;
+  }
+
+  .case-header {
+    position: static;
+    height: auto;
+    background: none;
+  }
+  .case-count,
+  .case-body {
+    display: block;
+  }
+  .case-hero {
+    padding-top: 2.5rem;
+  }
+  .case-title {
+    font-size: 40pt;
+  }
+  .case-facts,
+  .case-cover,
+  .case-footer {
+    margin-top: 2.5rem;
+  }
+  .case-facts {
+    gap: 1.5rem;
+  }
+  .case-facts > div {
+    padding-top: 0;
+  }
+  .case-facts dd {
+    font-size: 10pt;
+  }
+  .case-body {
+    margin-top: 3rem;
+  }
+  .case-block + .case-block {
+    margin-top: 2.75rem;
+  }
+  .case-prose {
+    max-width: none;
+    font-size: 11pt;
+    line-height: 1.6;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .case h2 {
+    break-after: avoid;
+  }
+  /* Without it, a picture at the top of a page leaves its edge at the foot of the one before. */
+  .case figure {
+    padding-top: 2px;
+  }
+  /* The same for the tallest letters of a tilted note. */
+  .case-note {
+    top: 0.65rem;
+  }
+  .case h2,
+  .case figure,
+  .case-facts,
+  .case-points li {
+    break-inside: avoid;
+  }
+}

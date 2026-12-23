@@ -1,0 +1,66 @@
+/* What only the ending uses: its idle life, and a tighter fit on small screens. */
+
+/* A blink swaps the open eye for a closed lid. */
+.contact-closed {
+  opacity: 0;
+}
+.is-live .contact-open {
+  animation: contact-open 7s linear var(--d, 0s) infinite;
+}
+.is-live .contact-closed {
+  animation: contact-closed 7s linear var(--d, 0s) infinite;
+}
+/* A small light goes round the loop, as talk does. */
+.is-live .contact-orbit {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: contact-orbit 11s linear infinite;
+}
+@keyframes contact-open {
+  0%, 96%, 98.6%, 100% { opacity: 1; }
+  96.6%, 98% { opacity: 0; }
+}
+@keyframes contact-closed {
+  0%, 96%, 98.6%, 100% { opacity: 0; }
+  96.6%, 98% { opacity: 1; }
+}
+@keyframes contact-orbit {
+  to { transform: rotate(-360deg); }
+}
+
+/* Brows and lashes stay as crisp as the pen in the dark theme; only hair is softened. */
+.contact-features .tint-solid {
+  fill: rgb(var(--ink-line));
+}
+
+/* A construction arc: dots of ink rather than a line. */
+.contact-dotted {
+  fill: none;
+  stroke: rgb(var(--ink-line));
+  stroke-opacity: 0.5;
+  stroke-width: calc(1.1px * var(--pen-w));
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 5.5;
+}
+
+/* On a short screen the links share one row. */
+@media (max-height: 480px) {
+  .is-side .contact-links .pill {
+    padding: 0 0.65em;
+    font-size: 12.5px;
+  }
+}
+
+/* On squarer screens (a tablet on its side) the last view is too narrow for the
+   copy as placed, so it keeps to the left edge of that view, in a slimmer column. */
+@media (max-aspect-ratio: 38/25) {
+  .story-stage:not(.is-compact) [data-beat="contact"] {
+    --left: max(calc(var(--k) * 368px), calc(var(--k) * 1700px - 94vw));
+    left: var(--left);
+    top: calc(var(--k) * 150px);
+    width: calc(var(--k) * 880px - var(--left));
+  }
+  .story-stage:not(.is-compact) [data-beat="contact"] .t-serif {
+    font-size: calc(var(--k) * 44px);
+  }
+}

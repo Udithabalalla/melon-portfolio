@@ -1,0 +1,77 @@
+/* 04 People: marks and motion that only this scene needs. */
+
+.people-dots {
+  fill: none;
+  stroke: rgb(var(--ink-line));
+  stroke-width: calc(var(--pen-w) * 1.3px);
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 6;
+  stroke-opacity: 0.7;
+}
+
+.people-steam {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.is-live .people-steam {
+  animation: people-steam var(--t, 5s) ease-in-out infinite;
+}
+@keyframes people-steam {
+  0% { transform: translateY(5px) scaleY(0.7); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translateY(-9px) scaleY(1.1); opacity: 0; }
+}
+
+.is-live .people-lap {
+  animation: people-lap var(--t, 8s) ease-in-out infinite alternate;
+}
+@keyframes people-lap {
+  from { transform: translateX(-5px); }
+  to { transform: translateX(6px); }
+}
+
+/* Blades turn about their hub, which sits at the group's own 0,0. */
+.people-rotor {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.is-live .people-rotor {
+  animation: people-turn var(--t, 24s) linear infinite;
+}
+@keyframes people-turn {
+  to { transform: rotate(360deg); }
+}
+
+.people-specimen {
+  font-family: "Instrument Serif", Georgia, serif;
+  fill: rgb(var(--ink-line));
+}
+
+/* A finer pen for the still lifes, so the trail stays the strongest line. */
+[data-art="people"] .ink {
+  --w: 1.2;
+}
+[data-art="people"] .ink-fine {
+  --w: 0.8;
+}
+
+.story-stage .role-title {
+  font-size: calc(var(--k) * 44px);
+}
+.is-compact .role-title {
+  font-size: clamp(1.5rem, 6.6vw, 2.2rem);
+}
+.is-side .role-title {
+  font-size: clamp(1.3rem, min(3.4vw, 6vh), 2.4rem);
+}
+
+/* The longest list on the page has to fit the small-screen panel. */
+.is-compact .people-studies {
+  font-size: 12px;
+  line-height: 1.4;
+}
+@media (max-height: 480px) {
+  .is-side .people-studies > * + * {
+    margin-top: 0.3em;
+  }
+}

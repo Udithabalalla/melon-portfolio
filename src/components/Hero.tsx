@@ -36,11 +36,11 @@ const fadeUp = (delay: number) => ({
   transition: { duration: 1.1, ease: EASE, delay },
 });
 
-// Colours for the rotating word, one per word: copper, verdigris, then ink.
-// All clear WCAG AA contrast (≥ 5.5:1) on their theme's background.
+// Colours for the rotating word, one per word: violet, a deeper violet, then ink.
+// All clear WCAG AA contrast (≥ 5:1) on their theme's background.
 const ACCENTS = {
-  dark: ["#E59E76", "#8DBAB2", "#F4F1EA"],
-  light: ["#9A4A24", "#2F665E", "#16181B"],
+  dark: ["#B4A5FA", "#CFC5FC", "#F2F0EA"],
+  light: ["#6B50D0", "#4B369E", "#121116"],
 };
 
 /** Shift a layer against the cursor; bigger `depth` reads as closer. */

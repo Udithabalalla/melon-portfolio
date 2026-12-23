@@ -12,7 +12,7 @@ import { ScrollProgress } from "./components/ScrollProgress";
 import { Footer } from "./components/Footer";
 import { Home } from "./pages/Home";
 import { ProjectPage } from "./pages/ProjectPage";
-import { Story } from "./pages/Story";
+import { Line } from "./pages/Line";
 
 export default function App() {
   const location = useLocation();
@@ -20,12 +20,13 @@ export default function App() {
   return (
     <MotionConfig reducedMotion={prefersReducedMotion ? "always" : "never"}>
       {location.pathname === "/" ? (
-        // The career story owns the whole viewport and drives itself.
-        <Story />
+        // The line owns the whole viewport and drives itself.
+        <Line />
       ) : location.pathname.startsWith("/work/") ? (
         // Case studies share the story's look, not the long-form site's.
         <Routes location={location}>
           <Route path="/work/:slug" element={<ProjectPage />} />
+          <Route path="*" element={<Navigate to="/#interfaces" replace />} />
         </Routes>
       ) : (
         <ScrollingSite />

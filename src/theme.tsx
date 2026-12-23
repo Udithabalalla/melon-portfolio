@@ -15,7 +15,7 @@ type ThemeContextValue = {
 };
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: "dark",
+  theme: "light",
   toggle: () => {},
   setTheme: () => {},
 });
@@ -25,7 +25,7 @@ function readInitialTheme(): Theme {
     const attr = document.documentElement.getAttribute("data-theme");
     if (attr === "light" || attr === "dark") return attr;
   }
-  return "dark";
+  return "light";
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -35,9 +35,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const setTheme = useCallback((t: Theme) => {
     setThemeState(t);
-    document.documentElement.setAttribute("data-theme", t);
+    const root = document.documentElement;
+    // The home page changes in one go: its thousands of marks cannot fade (see story.css).
+    root.setAttribute("data-theme-switching", "");
+    root.setAttribute("data-theme", t);
+    void getComputedStyle(document.body).color;
+    requestAnimationFrame(() => root.removeAttribute("data-theme-switching"));
     // Keep the browser chrome (mobile address bar) in the same theme.
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "light" ? "#F5F2EC" : "#121417");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", t === "light" ? "#FAF9F5" : "#15141B");
     try {
       localStorage.setItem("theme", t);
     } catch {

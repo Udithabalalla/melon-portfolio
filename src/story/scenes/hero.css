@@ -1,0 +1,82 @@
+/* Idle life and marks that only the opening uses. */
+
+/* The box has to match the drawing in index.html, which lands on it. */
+.hero-name {
+  width: fit-content;
+  margin-bottom: 0.22em;
+  font-size: calc(var(--k) * 58px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.is-compact .hero-name {
+  margin-bottom: 0.16em;
+  font-size: clamp(1.9rem, 9.4vw, 3.4rem);
+}
+.is-compact .beat:has(.hero-id) {
+  padding-top: 2px;
+}
+/* A phone on its side has no height to spare: name and role share a line. */
+@media (max-height: 480px) {
+  .is-side .beat:has(.hero-id) {
+    margin-top: -10px;
+  }
+  .is-side .hero-id {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+  }
+  .is-side .hero-name {
+    margin: 0;
+    font-size: min(4vw, 9vh);
+  }
+  .is-side .hero-id .t-eyebrow {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+}
+[data-loading] .hero-name {
+  visibility: hidden;
+}
+
+.hero-title {
+  margin-top: 0.24em;
+}
+/* Small enough to leave air between the words and the face. */
+.story-stage:not(.is-compact) .hero-title {
+  margin-top: 0.4em;
+  font-size: calc(var(--k) * 72px);
+}
+
+/* Construction arcs: dots of ink rather than a line. */
+.hero-dotted {
+  fill: none;
+  stroke: rgb(var(--ink-line));
+  stroke-opacity: 0.55;
+  stroke-width: calc(1.1px * var(--pen-w));
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 5;
+}
+
+.hero-glide,
+.hero-flap {
+  transform-box: fill-box;
+  transform-origin: 50% 70%;
+}
+.is-live .hero-glide {
+  animation: hero-glide var(--t, 11s) ease-in-out infinite alternate;
+}
+.is-live .hero-flap {
+  animation: hero-flap 7s ease-in-out var(--d, 0s) infinite;
+}
+@keyframes hero-glide {
+  from { transform: translate(0, 0); }
+  to { transform: translate(9px, -7px) rotate(-3deg); }
+}
+/* Two wingbeats, then a long glide. */
+@keyframes hero-flap {
+  0%, 74%, 100% { transform: scaleY(1); }
+  79% { transform: scaleY(0.55); }
+  85% { transform: scaleY(1.05); }
+  90% { transform: scaleY(0.65); }
+}

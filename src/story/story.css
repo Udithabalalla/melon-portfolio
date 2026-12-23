@@ -1,0 +1,829 @@
+/* The line: home page. Everything inside .world is measured in scene units,
+   where --k is the size of one unit in pixels (see engine.ts). */
+
+.story-stage {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100svh;
+  overflow: hidden;
+  background: rgb(var(--bg));
+  color: rgb(var(--fg));
+  touch-action: pan-y;
+  --k: 1;
+  --pen-w: 1;
+}
+/* The site-wide theme cross-fade is too costly on thousands of marks: the drawing never fades,
+   and the rest of the page changes with it (theme.tsx sets the attribute for the switch). */
+[data-theme-switching] .story-stage,
+[data-theme-switching] .story-stage * {
+  transition: none !important;
+}
+.story-stage .scene-art *,
+.story-stage .world * {
+  transition-property: none;
+}
+
+.art-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.scene-art {
+  position: absolute;
+  overflow: visible;
+  max-width: none;
+}
+.scene-copy {
+  position: absolute;
+}
+
+/* ── Marks ─────────────────────────────────────────────── */
+.thread,
+.ink {
+  fill: none;
+  stroke: rgb(var(--ink-line));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: calc(var(--w, 1.4) * var(--pen-w) * 1px);
+}
+.thread {
+  --w: 1.5;
+}
+.ink-fine {
+  --w: 0.9;
+  stroke-opacity: 0.75;
+}
+.ink-bold {
+  --w: 2.1;
+}
+.ink-violet {
+  stroke: rgb(var(--violet));
+}
+.ink-shade {
+  stroke: rgb(var(--shade));
+}
+.ink-wash {
+  stroke: rgb(var(--wash));
+}
+.ink-paper {
+  stroke: rgb(var(--bg));
+}
+.tint-ink {
+  fill: rgb(var(--ink-line));
+}
+/* Large solid areas such as hair: softened in the dark theme. */
+.tint-solid {
+  fill: rgb(var(--ink-solid));
+}
+.tint-shade {
+  fill: rgb(var(--shade));
+}
+.tint-wash {
+  fill: rgb(var(--wash));
+}
+.tint-violet {
+  fill: rgb(var(--violet));
+}
+.tint-paper {
+  fill: rgb(var(--bg));
+}
+.hand {
+  font-family: "La Belle Aurore", cursive;
+  fill: rgb(var(--ink-line));
+}
+.hand-violet {
+  fill: rgb(var(--violet));
+}
+
+/* Nothing shows until the line gets there. */
+[data-near]:not(.is-on) {
+  visibility: hidden;
+}
+
+/* ── Life after drawing ────────────────────────────────── */
+.sway,
+.float,
+.breathe,
+.drift,
+.twinkle,
+.pulse-ring {
+  transform-box: fill-box;
+}
+.is-live .sway {
+  transform-origin: var(--from, 50% 100%);
+  /* Half a beat in, the swing passes through the position it was drawn in. */
+  animation: sway var(--t, 6s) ease-in-out var(--d, calc(var(--t, 6s) / -2)) infinite alternate;
+}
+.is-live .float {
+  animation: float var(--t, 7s) ease-in-out var(--d, 0s) infinite alternate;
+}
+.is-live .breathe {
+  transform-origin: 50% 50%;
+  animation: breathe var(--t, 6s) ease-in-out var(--d, 0s) infinite alternate;
+}
+.is-live .drift {
+  animation: drift var(--t, 9s) ease-in-out var(--d, 0s) infinite alternate;
+}
+.is-live .twinkle {
+  animation: twinkle var(--t, 4s) ease-in-out var(--d, 0s) infinite alternate;
+}
+.is-live .pulse-ring {
+  transform-origin: 50% 50%;
+  animation: ring 3.2s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) infinite;
+}
+@keyframes sway {
+  from { transform: rotate(calc(var(--a, 1.6deg) * -1)); }
+  to { transform: rotate(var(--a, 1.6deg)); }
+}
+@keyframes float {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(var(--a, 5) * -1px)); }
+}
+@keyframes breathe {
+  from { transform: scale(1); }
+  to { transform: scale(1.05); }
+}
+@keyframes drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(14px, -7px); }
+}
+@keyframes twinkle {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+@keyframes ring {
+  from { transform: scale(0.5); opacity: 0.8; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+
+/* Out of sight, everything rests. */
+.is-away * {
+  animation-play-state: paused !important;
+}
+
+/* ── The tip of the line ───────────────────────────────── */
+.pen,
+.pulse {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.pen::before,
+.pen::after,
+.pulse::before {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.pen::before {
+  width: 58px;
+  height: 58px;
+  background: radial-gradient(circle, rgb(var(--violet) / 0.42) 0%, rgb(var(--violet) / 0.16) 45%, transparent 70%);
+  animation: pen-glow 2.8s ease-in-out infinite alternate;
+}
+.pen::after {
+  width: 13px;
+  height: 13px;
+  background: rgb(var(--violet));
+}
+.pulse::before {
+  width: 5px;
+  height: 5px;
+  background: rgb(var(--violet));
+}
+@keyframes pen-glow {
+  from { transform: scale(0.85); opacity: 0.75; }
+  to { transform: scale(1.12); opacity: 1; }
+}
+
+/* ── Copy ──────────────────────────────────────────────── */
+.beat {
+  position: absolute;
+  left: calc(var(--k) * var(--x) * 1px);
+  top: calc(var(--k) * var(--y) * 1px);
+  width: max(240px, calc(var(--k) * var(--bw) * 1px));
+  transition: opacity 0.35s ease;
+}
+.beat.is-past {
+  opacity: 0;
+}
+/* Links along the line move focus here, for the next Tab. The camera shows where that is. */
+.story-stage .beat:focus {
+  outline: none;
+}
+.t-script {
+  font-family: "Sacramento", cursive;
+  font-size: calc(var(--k) * 80px);
+  white-space: nowrap;
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+.t-serif {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: calc(var(--k) * 66px);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.t-serif em {
+  font-style: italic;
+  color: rgb(var(--violet));
+}
+.t-script em {
+  font-style: normal;
+  color: rgb(var(--violet));
+}
+.t-body {
+  font-size: max(13px, calc(var(--k) * 19px));
+  line-height: 1.5;
+  color: rgb(var(--body));
+}
+.t-small {
+  font-size: max(12px, calc(var(--k) * 15px));
+  line-height: 1.5;
+  color: rgb(var(--body));
+}
+.t-hand {
+  font-family: "La Belle Aurore", cursive;
+  font-size: max(17px, calc(var(--k) * 30px));
+  line-height: 1.1;
+}
+.t-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  font-size: max(11px, calc(var(--k) * 13px));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--muted));
+}
+.eyebrow-line {
+  width: 4.5em;
+  height: 1px;
+  background: rgb(var(--line-strong));
+}
+
+.rise,
+.write {
+  display: block;
+}
+.rise {
+  overflow: hidden;
+  padding: 0 0.08em 0.16em 0;
+  margin-bottom: -0.16em;
+}
+.rise > span {
+  display: block;
+}
+.story-stage .rise > span {
+  transform: translateY(112%);
+  transition: transform 1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.09s);
+}
+.story-stage .is-in .rise > span {
+  transform: none;
+}
+/* Room for the script's loops, which reach far outside the line box. */
+.write > span {
+  display: inline-block;
+  padding: 0.25em 0.3em 0.3em 0.12em;
+  margin: -0.25em -0.3em -0.3em -0.12em;
+}
+.story-stage .write > span {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.5s cubic-bezier(0.45, 0, 0.3, 1) calc(var(--i, 0) * 0.75s - 0.4s);
+}
+.story-stage .is-in .write > span {
+  clip-path: inset(0 0 0 0);
+}
+.story-stage .arrive {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.8s ease calc(var(--i, 0) * 0.09s), transform 1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 0.09s);
+}
+.story-stage .is-in .arrive {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Buttons and links ─────────────────────────────────── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9em;
+  min-height: 44px;
+  padding: 0 1.4em;
+  border: 1px solid rgb(var(--line-strong) / 0.6);
+  border-radius: 999px;
+  font-size: max(13px, calc(var(--k, 1) * 15px));
+  color: rgb(var(--fg));
+}
+.pill-solid {
+  border-color: rgb(var(--fg));
+  background: rgb(var(--fg));
+  color: rgb(var(--bg));
+}
+.beat-links {
+  margin-top: 1.6em;
+}
+.is-compact .beat-links {
+  gap: 0.4rem;
+  margin-top: 1.1em;
+}
+@media (max-height: 480px) {
+  .is-side .beat-links {
+    margin-top: 0.8em;
+  }
+}
+.arrow {
+  width: 1.25em;
+  height: 0.7em;
+  flex: none;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) {
+  .pill:hover .arrow,
+  .has-arrow:hover .arrow {
+    transform: translateX(4px);
+  }
+  .pill:not(.pill-solid):hover {
+    border-color: rgb(var(--fg));
+  }
+}
+
+/* ── Header ────────────────────────────────────────────── */
+.story-header,
+.story-bar {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  padding-inline: clamp(20px, 7.5vw, 150px);
+}
+.story-header {
+  top: 0;
+  z-index: 11; /* its menu covers the bar */
+  height: 88px;
+  gap: 2.5rem;
+  background: linear-gradient(rgb(var(--bg)) 72%, rgb(var(--bg) / 0));
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  margin-right: auto;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+}
+/* On small screens the header would repeat the name right above the large one. */
+.brand-name {
+  white-space: nowrap;
+  transition: opacity 0.4s ease;
+}
+.is-compact .is-landing .brand-name {
+  opacity: 0;
+}
+.brand-star {
+  width: 17px;
+  height: 17px;
+}
+.story-nav {
+  display: flex;
+  gap: clamp(1rem, 2.2vw, 2rem);
+  font-size: 14px;
+}
+.story-nav a {
+  position: relative;
+  padding-block: 0.8em;
+  color: rgb(var(--body));
+}
+.story-nav a:hover,
+.story-nav a[aria-current] {
+  color: rgb(var(--fg));
+}
+.story-nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.45em;
+  height: 1px;
+  background: rgb(var(--violet));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.story-nav a[aria-current]::after {
+  transform: none;
+}
+.story-tools {
+  display: flex;
+  gap: 0.5rem;
+}
+.round-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(var(--line-strong) / 0.6);
+  border-radius: 50%;
+  background: rgb(var(--bg));
+  color: rgb(var(--fg));
+}
+.round-button[aria-pressed="true"] {
+  border-color: rgb(var(--violet));
+  background: rgb(var(--wash));
+  color: rgb(var(--accent));
+}
+.tool {
+  position: relative;
+}
+.tip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  padding: 0.5em 0.8em;
+  border: 1px solid rgb(var(--line-strong) / 0.4);
+  border-radius: 8px;
+  background: rgb(var(--bg));
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: rgb(var(--body));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.tip.is-told,
+.round-button:focus-visible + .tip {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .round-button:hover + .tip {
+    opacity: 1;
+  }
+}
+.menu-button {
+  display: none;
+}
+.story-menu {
+  position: fixed;
+  inset: 88px 0 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.5rem clamp(20px, 7.5vw, 150px) 2rem;
+  overflow-y: auto;
+  background: rgb(var(--bg));
+}
+.story-menu .t-serif {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 2.6rem;
+  line-height: 1.25;
+  animation: menu-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i) * 0.05s) backwards;
+}
+.story-menu a:not(.t-serif) {
+  margin-top: auto;
+  padding-block: 0.8rem;
+  font-size: 15px;
+  color: rgb(var(--body));
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+/* ── Scroll hint and timeline ──────────────────────────── */
+.story-bar {
+  bottom: 0;
+  height: 104px;
+  justify-content: space-between;
+  gap: 2rem;
+  background: linear-gradient(rgb(var(--bg) / 0), rgb(var(--bg)) 30%);
+}
+.scroll-hint button {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  min-height: 44px;
+  font-size: 14px;
+  color: rgb(var(--body));
+}
+.mouse {
+  width: 18px;
+  color: rgb(var(--fg));
+}
+.mouse-wheel {
+  animation: wheel 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+@keyframes wheel {
+  0% { transform: translateY(-1px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(8px); opacity: 0; }
+}
+.compass {
+  width: 52px;
+  height: 52px;
+  /* Turns to point the way the line goes next. */
+  transform: rotate(var(--dir, 0deg));
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.timeline {
+  position: relative;
+  width: min(46vw, 620px);
+  --stop: calc(100% / 4.4);
+  --at: 0;
+  --on: 0;
+}
+.timeline ol {
+  display: flex;
+}
+.timeline li {
+  width: var(--stop);
+}
+.timeline a {
+  position: relative;
+  display: grid;
+  padding: 16px 0 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgb(var(--muted));
+}
+.timeline a[aria-current],
+.timeline a:hover {
+  color: rgb(var(--fg));
+}
+.timeline-line,
+.timeline-drawn {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 100%;
+  height: 1px;
+  background: rgb(var(--line-strong) / 0.55);
+}
+.timeline-line::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border: solid rgb(var(--line-strong));
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+.timeline-drawn {
+  background: rgb(var(--fg));
+  transform-origin: left;
+  transform: scaleX(var(--at));
+}
+.timeline-dot {
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.timeline-marker {
+  position: absolute;
+  z-index: 1;
+  top: 5.5px;
+  left: calc(var(--at) * 100% + 2px);
+  opacity: var(--on);
+}
+.timeline-marker::before,
+.timeline-marker::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.timeline-marker::before {
+  width: 26px;
+  height: 26px;
+  background: rgb(var(--violet) / 0.22);
+}
+.timeline-marker::after {
+  width: 8px;
+  height: 8px;
+  background: rgb(var(--violet));
+}
+
+/* ── Small screens: copy above, drawing below ──────────── */
+.is-compact .art-window {
+  top: var(--art-top);
+  -webkit-mask-image: linear-gradient(transparent, #000 34px);
+  mask-image: linear-gradient(transparent, #000 34px);
+}
+.is-compact .art-window .world {
+  /* The engine measures from the top of the stage. */
+  top: calc(var(--art-top) * -1);
+}
+.is-compact .world-copy {
+  inset: var(--bar) 0 auto;
+  width: auto;
+  height: calc(var(--art-top) - var(--bar));
+  will-change: auto;
+}
+.is-compact .scene-copy {
+  position: static;
+}
+.is-compact .beat {
+  inset: 0;
+  width: auto;
+  padding: 10px clamp(20px, 7.5vw, 60px) 0;
+  /* Out of view but not hidden, so keyboards and screen readers still find it. */
+  opacity: 0;
+  pointer-events: none;
+}
+.is-compact .beat.is-current {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.5s ease 0.15s;
+}
+/* A link reached with the keyboard shows at once, while the camera is still on its way. */
+.is-compact .world-copy:has(.beat:not(.is-current) :focus-visible) .beat.is-current {
+  opacity: 0;
+}
+.is-compact .world-copy .beat:has(:focus-visible) {
+  opacity: 1;
+}
+.is-compact .t-script {
+  font-size: clamp(2.6rem, 13vw, 5rem);
+}
+.is-compact .t-serif {
+  font-size: clamp(1.9rem, 8.6vw, 3.6rem);
+}
+.is-compact .t-body {
+  font-size: 15px;
+}
+.is-compact .t-small {
+  font-size: 13px;
+}
+.is-compact .t-hand {
+  font-size: 1.5rem;
+}
+.is-compact .beat .pill {
+  gap: 0.4rem;
+  padding: 0 0.85em;
+}
+.is-compact .beat .pill .arrow {
+  display: none;
+}
+.is-compact .story-header {
+  height: var(--bar);
+  gap: 0.75rem;
+}
+.is-compact .story-nav {
+  display: none;
+}
+.is-compact .menu-button {
+  display: grid;
+}
+.is-compact .story-menu {
+  inset: var(--bar) 0 0;
+}
+.is-compact .story-bar {
+  height: var(--bar);
+  gap: 1rem;
+}
+.is-compact .scroll-text,
+.is-compact .mouse {
+  display: none;
+}
+.is-compact .compass {
+  width: 34px;
+  height: 34px;
+}
+.is-compact .timeline {
+  flex: 1;
+  max-width: 480px;
+}
+.is-compact .timeline a {
+  font-size: 11px;
+}
+/* Phones with their browser bars showing. */
+@media (max-height: 740px) {
+  .is-compact:not(.is-side) .t-body {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .is-compact:not(.is-side) .t-hand {
+    font-size: 1.25rem;
+  }
+}
+@media (max-width: 370px) {
+  .is-compact .story-header {
+    gap: 0.5rem;
+  }
+  .is-compact .story-tools {
+    gap: 0.3rem;
+  }
+  .is-compact .brand {
+    font-size: 13.5px;
+  }
+}
+@media (max-width: 350px) {
+  .is-compact .brand {
+    gap: 0.5em;
+    font-size: 12.5px;
+  }
+  .is-compact .story-tools {
+    gap: 0.2rem;
+  }
+  .is-compact .story-bar {
+    gap: 0.5rem;
+  }
+  .is-compact .timeline a {
+    font-size: 10px;
+  }
+}
+/* Small and wider than it is tall: copy on the left, drawing on the right. */
+.is-side .art-window {
+  left: var(--art-left);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 34px);
+  mask-image: linear-gradient(90deg, transparent, #000 34px);
+}
+.is-side .art-window .world {
+  left: calc(var(--art-left) * -1);
+}
+.is-side .world-copy {
+  inset: var(--bar) auto var(--bar) 0;
+  width: var(--art-left);
+  height: auto;
+}
+.is-side .beat {
+  align-content: center;
+  padding: 0 8px 0 clamp(20px, 7.5vw, 150px);
+}
+.is-side .t-script {
+  font-size: min(5.1vw, 4.4rem);
+}
+.is-side .t-serif {
+  font-size: clamp(1.5rem, min(4.2vw, 7.4vh), 3.4rem);
+}
+@media (max-height: 480px) {
+  .is-side .beat {
+    padding-left: 20px;
+  }
+  .is-side .story-header,
+  .is-side .story-bar {
+    padding-inline: 20px;
+  }
+  .is-side .t-script {
+    font-size: min(5.8vw, 12vh);
+  }
+  .is-side .t-body,
+  .is-side .t-small {
+    font-size: 12.5px;
+    line-height: 1.42;
+  }
+  .is-side .t-hand {
+    font-size: 17px;
+  }
+  .is-side .beat .pill {
+    min-height: 40px;
+    padding: 0 0.8em;
+  }
+}
+@media (max-width: 1100px) {
+  .scroll-text {
+    display: none;
+  }
+}
+
+/* On paper the story is one picture: where the visitor stood. */
+@media print {
+  .story-stage + div {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-stage *,
+  .story-stage *::before,
+  .story-stage *::after {
+    animation: none !important;
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}

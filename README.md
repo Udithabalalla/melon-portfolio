@@ -1,18 +1,18 @@
 # Uditha Balalla — Portfolio
 
-A portfolio for an AI Product Designer, built in React with Motion and React Three Fiber.
-The whole site is one motion piece: a WebGL particle system runs behind every
-page and, as you scroll, builds the story of an AI product, chapter by chapter.
+A portfolio for an AI Product Designer, built in React. The home page is one
+hand-drawn line: scrolling draws it, the camera follows it sideways and down,
+and a scene builds up around it at every stop.
 
 ## Stack
 - **Vite + React + TypeScript**
 - **Tailwind CSS** (design tokens in `tailwind.config.js`)
-- **Motion** (`motion/react`) — every animation: reveals, scroll-linked effects,
-  springs, shared-layout nav highlight, page transitions
-- **Lenis** — smooth scrolling, driven by Motion's frame loop so scroll-linked
-  animations read the scroll position in the same frame
-- **Raw WebGL** — the story field (~11k GPU particles, no three.js)
-- Self-hosted fonts: Space Grotesk (display), Inter (body), Instrument Serif (accents)
+- **SVG and plain CSS** — every drawing and its idle movement on the home page
+- **Lenis** — smooth scrolling
+- **Motion** (`motion/react`) and a WebGL particle field — `/classic` only,
+  plus page transitions
+- Self-hosted fonts: Sacramento (opening headline), La Belle Aurore (handwritten
+  notes), Instrument Serif (headings), Inter (body), Space Grotesk (`/classic`)
 
 ## Run it
 ```bash
@@ -22,96 +22,88 @@ npm run build    # production build → dist/
 npm run preview  # preview the build
 ```
 
-## Home page: the career story (`/`)
-The home page is a guided, full-screen story of the career in nine steps.
-One set of 64 rounded 3D blocks rebuilds itself into a new form for every
-chapter while the text tells that step. The long-form scrolling portfolio
-lives at `/classic`; case studies stay at `/work/:slug`.
+## Home page: the line (`/`)
+One line runs from "complexity" to "clarity". The visitor only scrolls; the
+content decides which way the view travels.
 
-The page is laid out like an exhibition plate rather than a hero section:
-the blocks sit centre stage in front of a huge outlined chapter number
-([`Numeral`](src/components/career/Numeral.tsx)); a hairline callout points
-at the block that matters in each chapter (its text is the chapter's
-`annotation`, the block is the formation's `anchor`); crop marks frame the
-corners; the headline and the detail run along the bottom
-([`CoverText`](src/components/career/CoverText.tsx)) above a chapter ruler
-([`StoryNav`](src/components/career/StoryNav.tsx)). Controls are text, not
-buttons, with a hairline that draws itself on hover (`.link-line`).
-
-| # | Chapter | Form the blocks take |
+| Scene | Travels | What the line draws |
 |---|---|---|
-| 01 | Intro | loose, scattered pieces |
-| 02 | Freelance (2022–24) | eight small islands, one per client |
-| 03 | Foundations (2023) | a solid slab with a raised data-model core |
-| 04 | Product (2023–24) | a screen in components, with a component row in front |
-| 05 | AI R&D (2024) | a four-layer neural network, linked by lines |
-| 06 | Enterprise (2025–26) | a plan over time: work packages on a timeline |
-| 07 | AI Product (2026–) | a dispatcher map with three urgent signals |
-| 08 | Work | six towers, one per case study; select one to open it |
-| 09 | Contact | a complete cube, one piece left out (click it to email) |
+| Hero | sideways | the profile, whose thoughts become interfaces |
+| 01 Ideas | sideways | research stops, the thinker and the wall, then About |
+| 02 Design | down | pencil sketches, wireframes, a design system (skills) |
+| 03 Interfaces | sideways | one drawing per case study |
+| 04 People | down | a mountain path with a ledge per role, then studies |
+| Contact | sideways | two people talking, the tangle resolved |
 
-- **Selected work (08):** projects get their own heading, as on the classic
-  site. Each tower has a teal top block and a pulsing marker, so it reads as
-  something to open; hovering a tower or its row in the title list lifts it,
-  lights it up and shows the project's summary under the heading. Selecting
-  one sends the camera into that tower while the others sink, then a panel
-  slides up carrying the project's title, and the case-study page takes over
-  with the title in exactly the same place ([`ProjectHero`](src/components/career/ProjectHero.tsx)).
-  Case-study links in the other chapters and in the Index use the same panel.
-- **Case-study pages (`/work/:slug`):** [`ProjectPage.tsx`](src/pages/ProjectPage.tsx),
-  in the story's look rather than the classic site's. A contents rail (a
-  fold-out list on small screens) moves through Overview, Challenge,
-  Approach, Results and every numbered section, and follows the reading
-  position; previous / next move between projects. Content comes from each
-  project in `content.ts`.
-- **Copy and order:** [`src/data/story.ts`](src/data/story.ts). Facts come
-  from `content.ts`; wrap a word in `*asterisks*` in a title for the serif
-  accent. A chapter's `links` become case-study links, and that case study's
-  "Back to the story" link returns to the chapter.
-- **Forms and camera angles:** [`career/formations.ts`](src/components/career/formations.ts)
-  (every formation must place exactly 64 blocks).
-- **3D stage:** [`career/Scene.tsx`](src/components/career/Scene.tsx), built on
-  React Three Fiber and drei. It is lazy-loaded, so the text never waits for
-  three.js, and an error boundary leaves the story readable without WebGL.
-- **Moving through it:** wheel or trackpad (one step per gesture), swipe,
-  arrow keys / Space / Home / End, the chapter ruler, the Index sheet, or Play
-  (8 s per chapter). Each chapter has its own URL hash, e.g. `/#research`.
-- **Light that tells the story:** `warmth = chapter / 8` takes the stage from
-  cool blue hour (verdigris air, a low cool key light) to warm first light (a
-  copper glow, the key light climbed like a rising sun): [`StageGlow`](src/components/career/StageGlow.tsx)
-  and `StageLights` in Scene.tsx. Case studies open in the light of the
-  chapter they belong to (`warmthForProject`).
-- **Opening:** on the way in, the blocks first spell **UB** with the line
-  "Every product starts as scattered pieces." (`opening` in story.ts, the
-  `initials` formation), then break into the story. Once per browser session,
-  never on deep links or with reduced motion; any scroll, key or click skips it.
-- **Lessons and proof points:** each chapter can carry a `lesson` (set under
-  the headline as a serif pull-quote) and a `proof` fact from `about.stats`
-  (counted up in the detail column). Lessons come from the case studies' own
-  words; the Freelance and Product lines are written from the experience notes.
-- **Finale:** in the last chapter, drag the copper piece into the cube's empty
-  corner (or tap it) and it snaps in, the light bursts, and the contact options
-  take over the detail column. Email stays visible throughout for anyone who
-  doesn't play.
-- Reduced motion: blocks and camera jump straight to each form.
+- **Loading.** A line arrives tangled and leaves straight while the name is
+  inked in, then the name glides to its place in the opening. It plays on every
+  full load of the home page; scrolling, a tap or a key hurries it.
+- **Drawings stay.** Whatever the line has reached stays drawn when you scroll
+  back, and keeps a little life of its own (leaves sway, steam rises). The
+  rewind button in the header makes scrolling back undraw it instead. It is off
+  until the visitor turns it on, and their choice is remembered.
+- **Ways to move:** wheel, trackpad or swipe in either direction, the
+  ← and → keys (one stop at a time), the menu, the timeline, or a link such as
+  `/#interfaces`. Coming back from a case study returns to the same place.
+- **Small screens:** copy above and drawing below, or side by side when the
+  screen is wider than it is tall. One piece of copy shows at a time.
+- **Reduced motion:** no opening and no idle movement; scrolling moves the
+  view directly.
+
+### Where things live
+| To change | Edit |
+|---|---|
+| Words on the home page | [`src/data/journey.ts`](src/data/journey.ts); facts come from `content.ts` |
+| A scene's drawing, or where its copy sits | [`src/story/scenes/`](src/story/scenes) |
+| The order of scenes | [`src/pages/Line.tsx`](src/pages/Line.tsx) |
+| How fast scrolling draws (`PACE`) and the opening | [`src/story/engine.ts`](src/story/engine.ts) |
+| How the camera follows the line | [`src/story/world.ts`](src/story/world.ts) |
+| How much scrolling each stretch takes | [`src/story/pace.ts`](src/story/pace.ts) |
+| The loading screen | [`index.html`](index.html) draws it, [`src/story/loading.ts`](src/story/loading.ts) ends it |
+| Pens, paper, handwriting, washes | [`src/story/ink.tsx`](src/story/ink.tsx), [`story.css`](src/story/story.css) |
+| The three people | [`src/story/art/`](src/story/art) |
+
+The loading screen has the name as outlines, not text, so it can show before
+any font has loaded. If the name in `content.ts` changes, redraw it there too.
+
+### How a scene works
+- Coordinates are scene units: 900 units is always the height of the screen.
+- `thread` is the scene's part of the line. The next scene starts exactly
+  where it ends.
+- Wrap drawings in `<Build near={[x, y]}>`: they start drawing when the line
+  passes that point. Inside, anything with the `ink` class draws as a stroke,
+  `data-fade` fades in and `data-write` is written left to right.
+- `beats` are the pieces of copy; each arrives when the line passes its `near`.
+- **Adding a case study:** add it to `projects` in `content.ts`, then give its
+  slug a place in `PLACES` and a drawing in
+  [`Interfaces.tsx`](src/story/scenes/Interfaces.tsx).
+- **Adding a job:** add it to `experience` in `content.ts`, then give its start
+  year a place in `PLACES` and a ledge with a drawing in
+  [`People.tsx`](src/story/scenes/People.tsx). Until then the home page leaves
+  it out and says so in the browser console.
+
+The previous home page, a 3D story made of blocks, is no longer linked. Its
+code is still in [`src/pages/Story.tsx`](src/pages/Story.tsx),
+`src/components/career/` and `src/data/story.ts`.
 
 ## Editing content
 **All copy, projects, and links live in one file:** [`src/data/content.ts`](src/data/content.ts).
 Change the name, role, bio, stats, project details, and social links there — no
-component edits needed.
+component edits needed. A new project or job also needs a drawing on the home
+page (see "How a scene works").
 
 ### Project images
-Set `coverImage` on a project (a path under `public/`) to replace its gradient
+Set `coverImage` on a project (a path under `public/`) to replace its
 placeholder, and `image` / `imageAlt` on any of its `sections` to illustrate
 the case study. See the dispatcher console project for an example.
 
-## Sections
+## The long-form page (`/classic`)
 Navbar (with theme toggle) · Hero (interactive particle field) · About (marquee + stats) · Skills · Experience & Education · Selected Work · Contact · Footer
 
-## The motion system: "signal from noise"
+## Motion on `/classic`: "signal from noise"
 ### The story field
 [`StoryField.tsx`](src/components/story/StoryField.tsx) is one WebGL particle
-system, fixed behind every page and mounted once in [`App.tsx`](src/App.tsx).
+system behind `/classic`, mounted once in [`App.tsx`](src/App.tsx).
 As you scroll, the same particles take each chapter's form apart and **build
 the next one**: they assemble from the bottom up, swirl in flight and settle
 crisp. Scroll back and the form deconstructs. A caption
@@ -167,51 +159,44 @@ comes into focus (rising, fading in, un-blurring), echoing the field.
   (`--hero-glow` in [`index.css`](src/index.css)), magnetic buttons.
 
 ## Project case studies (`/work/:slug`)
-Every project opens a full case-study page ([`ProjectPage.tsx`](src/pages/ProjectPage.tsx)),
-from the story's Selected work towers, its chapter links, the Index, or the
-classic site's cards: a client/role/timeline/tools grid, cover, overview,
-challenge/approach/results, numbered deep-dive sections with a contents rail,
-and prev/next project navigation.
+Every project opens a full case-study page ([`ProjectPage.tsx`](src/pages/ProjectPage.tsx),
+parts in [`src/components/case/`](src/components/case)), drawn in the same ink
+as the home page: the line starts at the title, runs through the facts, and
+becomes the margin of the page. A contents list follows the reading position,
+and the page ends with the next project.
 - Routing is client-side via `react-router-dom` (`src/App.tsx`).
 - Case-study copy lives alongside each project's other fields in
   [`src/data/content.ts`](src/data/content.ts) (`tags`, `client`, `timeline`,
   `overview`, `challenge`, `approach`, `results`, `sections`).
 - Add a project: append an entry to the `projects` array with a unique `slug` —
   the card, detail page, and prev/next navigation all pick it up automatically.
-  The story's Selected work chapter has one tower per project and is built
-  for six; a different count needs the `work` formation in
-  [`formations.ts`](src/components/career/formations.ts) adjusted (64 blocks).
+  On the home page it also needs a place and a drawing (see "How a scene works").
 
 ## Theming (light / dark)
 - Toggle lives in the navbar; choice is saved to `localStorage` and defaults to
-  the visitor's system preference. An inline script in `index.html` applies the
+  light, like the drawings. An inline script in `index.html` applies the
   theme before first paint (no flash).
 - Colors are one explicit token per semantic role, defined for both themes
   in [`src/index.css`](src/index.css) and mapped to Tailwind
   ([`tailwind.config.js`](tailwind.config.js)). The theme swaps surface and
   ink; it never changes the meaning of the design.
 
-  Palette **"First Light"**: ink and bone neutrals carry almost every pixel;
-  **copper** is the one accent (the serif word in each headline, the active
-  ruler step, markers, links on hover, focus ring, selection, single 3D
-  blocks); **verdigris**, copper's patina, is kept to light and atmosphere
-  (the blue-hour glow, the 3D rim light) and /classic secondary accents.
+  Palette **"Ink and paper"**: warm paper, near-black ink, and one violet that
+  marks the line and what matters.
 
   | Token | Role | Light | Dark |
   |---|---|---|---|
-  | `ink` | page background | bone `#F5F2EC` | graphite `#121417` |
-  | `surface` | cards, caption | `#FCFAF6` | `#1A1D21` |
-  | `paper` | headlines | ink `#16181B` | bone `#F4F1EA` |
-  | `body` | paragraphs, bullets | `#3B3D40` | `#CEC9BF` |
-  | `muted` | labels, metadata | `#5E5F61` | `#A19C92` |
-  | `accent` / `accent-2` | copper / verdigris | `#9A4A24` / `#2F665E` | `#E59E76` / `#8DBAB2` |
-  | `line-strong` | interactive boundaries | `#8A877F` | `#6B7078` |
-  | `line` | decorative dividers | `#DDD8CF` | `#2A2E33` |
+  | `ink` (`--bg`) | page background | paper `#FAF9F5` | night `#15141B` |
+  | `paper` (`--fg`) | headlines | ink `#121116` | chalk `#F2F0EA` |
+  | `body` | paragraphs | `#504E57` | `#C7C3D0` |
+  | `muted` | labels, metadata | `#6A6872` | `#9D99A9` |
+  | `accent` | violet for small text and focus | `#6B50D0` | `#B4A5FA` |
+  | `--violet` | violet for drawing and large type | `#8F78EE` | `#A38FF7` |
+  | `--wash`, `--shade` | watercolour, pencil shading | `#E2DBFA`, `#96939E` | `#362F58`, `#625E72` |
+  | `--ink-line`, `--ink-solid` | strokes, solid areas such as hair | `#16151A` | `#E2DFE8`, `#423D58` |
 
-  Every text role clears WCAG AA on both the background and the card surface
-  (headlines ≥ 15:1, body ≥ 9.7:1, labels ≥ 5.7:1, copper ≥ 5.5:1;
-  interactive boundaries ≥ 3.2:1), including at the brightest point of the
-  stage glow and on the label backdrops over the 3D scene.
+  Text roles clear WCAG AA (4.5:1) in both themes. `--violet` clears 3:1, so
+  keep it to drawings and large headings.
   Don't tint text with opacity (`text-paper/80`); pick the role instead.
 - Buttons: dark fill with light text in light mode, light fill with dark text
   in dark mode (`bg-paper text-ink`).
@@ -219,7 +204,7 @@ and prev/next project navigation.
   clear behind them, so decoration never sits under body copy or labels.
 - The story field ([`StoryField.tsx`](src/components/story/StoryField.tsx))
   recolours live on theme switch with the same roles in both themes: mostly
-  neutral ink particles, a minority in copper and verdigris, pulses in copper. Light
+  neutral ink particles, a minority in violet, pulses in violet. Light
   mode is quieter: about half the particles, finer crisp dots, lower opacity.
 - ⚠️ Editing `tailwind.config.js` requires a **dev-server restart** to recompile
   the color tokens (Vite doesn't hot-reload that file).
@@ -237,12 +222,10 @@ and prev/next project navigation.
   background if WebGL is unavailable or the context is lost.
 - Scroll reveals **replay** every time an element re-enters the viewport. Pass
   `once` to a `<Reveal>`/`<SplitReveal>` to play it only the first time.
-- Client-side navigation (e.g. Home → a project page → back) resets scroll to
-  the top (see [`useRouteScrollFix.ts`](src/hooks/useRouteScrollFix.ts)), and
-  the new page comes into focus. `scrollToHash()` also calls
-  `lenis.resize()` before scrolling, since Lenis caches the page's scroll
-  limit and a stale (too-small) limit from a shorter previous page would
-  otherwise clamp the scroll short of its target.
+- Opening a page starts it at the top (see
+  [`useRouteScrollFix.ts`](src/hooks/useRouteScrollFix.ts)). Going back to the
+  home page returns to the same place on the line. `scrollToHash()` calls
+  `lenis.resize()` before scrolling, since Lenis caches the page height.
 - Deploy anywhere static: Vercel, Netlify, or GitHub Pages (`dist/`). Since
   this is a client-side-routed SPA, configure your host to rewrite unknown
   paths (e.g. `/work/website-qa`) back to `index.html`.

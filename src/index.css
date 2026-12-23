@@ -3,50 +3,51 @@
 @tailwind utilities;
 
 @layer base {
-  /* Palette "First Light": ink and bone neutrals, a copper accent, and
-     verdigris (copper's patina) kept to light and atmosphere. One explicit
-     colour per semantic role (never text opacity), each checked against
-     WCAG on the background and the card surface:
-                         dark              light
-       fg (headlines)    16.4 / 15.0:1     15.9 / 17.1:1
-       body (copy)       11.2 / 10.3:1      9.8 / 10.5:1
-       muted (labels)     6.8 /  6.2:1      5.7 /  6.1:1
-       accent (copper)    8.3 /  7.6:1      5.6 /  6.0:1
-       accent-2 (patina)  8.6 /  7.9:1      5.9 /  6.3:1   (light, /classic text)
-       line-strong        3.7 /  3.4:1      3.2 /  3.4:1   (interactive boundaries)
-       line               decorative, intentionally quiet
-     The theme swaps surface and ink; the design's meaning stays the same. */
+  /* Palette "Ink and paper": warm white paper, near-black ink, and one violet
+     that marks the line and what matters. One explicit colour per semantic
+     role (never text opacity). Text roles meet WCAG AA on the page and card
+     surfaces; --violet is for drawing and large display type only (3:1). */
   :root,
-  [data-theme="dark"] {
-    color-scheme: dark;
-    --bg: 18 20 23; /* graphite ink #121417 */
-    --surface: 26 29 33;
-    --fg: 244 241 234; /* bone */
-    --body: 206 201 191;
-    --muted: 161 156 146;
-    --line: 42 46 51;
-    --line-strong: 107 112 120;
-    --accent: 229 158 118; /* copper #E59E76 */
-    --accent-2: 141 186 178; /* verdigris #8DBAB2 */
-    --grain-opacity: 0.035;
-    --hero-glow: rgba(229, 158, 118, 0.07);
-    --lens-glow: rgba(244, 241, 234, 0.05);
-  }
-
   [data-theme="light"] {
     color-scheme: light;
-    --bg: 245 242 236; /* bone paper #F5F2EC */
-    --surface: 252 250 246;
-    --fg: 22 24 27; /* ink #16181B */
-    --body: 59 61 64;
-    --muted: 94 95 97;
-    --line: 221 216 207;
-    --line-strong: 138 135 127;
-    --accent: 154 74 36; /* copper #9A4A24 */
-    --accent-2: 47 102 94; /* verdigris #2F665E */
-    --grain-opacity: 0.012;
-    --hero-glow: rgba(154, 74, 36, 0.04);
-    --lens-glow: rgba(22, 24, 27, 0.035);
+    --bg: 250 249 245; /* paper #FAF9F5 */
+    --surface: 255 255 253;
+    --fg: 18 17 22; /* ink #121116 */
+    --body: 80 78 87;
+    --muted: 106 104 114;
+    --line: 227 224 217;
+    --line-strong: 138 135 145;
+    --accent: 107 80 208; /* violet for small text #6B50D0 */
+    --accent-2: 107 80 208;
+    --violet: 143 120 238; /* violet for drawing #8F78EE */
+    --wash: 226 219 250;
+    --shade: 150 147 158;
+    --ink-line: 22 21 26;
+    --ink-solid: 22 21 26;
+    --grain-opacity: 0;
+    --hero-glow: rgba(143, 120, 238, 0.06);
+    --lens-glow: rgba(143, 120, 238, 0.06);
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: 21 20 27; /* night #15141B */
+    --surface: 29 28 37;
+    --fg: 242 240 234; /* chalk */
+    --body: 199 195 208;
+    --muted: 157 153 169;
+    --line: 47 45 58;
+    --line-strong: 116 112 131;
+    --accent: 180 165 250;
+    --accent-2: 180 165 250;
+    --violet: 163 143 247;
+    --wash: 54 47 88;
+    --shade: 98 94 114;
+    --ink-line: 226 223 232;
+    --ink-solid: 66 61 88;
+    --grain-opacity: 0;
+    --hero-glow: rgba(163, 143, 247, 0.08);
+    --lens-glow: rgba(163, 143, 247, 0.08);
   }
 
   html {
@@ -84,7 +85,7 @@
     color: rgb(var(--bg));
   }
 
-  /* Keyboard focus: a fine copper ring (non-text contrast 8.3:1 / 5.6:1). */
+  /* Keyboard focus: a fine violet ring (non-text contrast above 3:1 in both themes). */
   :focus-visible {
     outline: 1px solid rgb(var(--accent));
     outline-offset: 3px;

@@ -5,6 +5,8 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource/instrument-serif";
 import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/sacramento";
+import "@fontsource/la-belle-aurore";
 import App from "./App";
 import { ThemeProvider } from "./theme";
 import "./index.css";

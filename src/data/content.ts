@@ -1,6 +1,8 @@
 // ─────────────────────────────────────────────────────────────
 //  Single source of truth for all site content.
 //  Update copy, links, and images here — no component edits needed.
+//  A NEW project or job also needs a place in the home page drawing:
+//  see "Adding a case study" and "Adding a job" in README.md.
 // ─────────────────────────────────────────────────────────────
 
 export const site = {

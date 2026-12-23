@@ -1,0 +1,102 @@
+/* The two skill lists. On small screens the columns hug their words, so fewer of them wrap. */
+.design-skills {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1.1em;
+}
+.is-compact .design-skills {
+  grid-template-columns: auto auto;
+  justify-content: start;
+}
+@media (max-height: 480px) {
+  .is-side .design-skills {
+    margin-top: 0.5em;
+  }
+}
+
+/* Idle life in the Design scene: moves only once an object is drawn. */
+
+/* The smallest writing motion, from the pencil's tip. */
+.is-live .design-writing {
+  transform-origin: 0 0;
+  animation: design-writing 5.5s ease-in-out infinite;
+}
+@keyframes design-writing {
+  0%, 46%, 100% { transform: none; }
+  54% { transform: translate(-1.6px, 1.4px) rotate(0.5deg); }
+  62% { transform: translate(0.8px, -1px) rotate(-0.3deg); }
+  70% { transform: translate(-1.4px, 1.6px) rotate(0.6deg); }
+  78% { transform: translate(0.6px, 0.4px) rotate(-0.2deg); }
+  86% { transform: translate(-0.6px, 0.6px) rotate(0.2deg); }
+}
+
+/* A tap travels along the wires, one after the other. */
+.design-pulse {
+  opacity: 0;
+}
+.is-live .design-pulse {
+  animation: 6s cubic-bezier(0.45, 0, 0.4, 1) infinite;
+}
+.is-live .design-pulse-list {
+  animation-name: design-pulse-list;
+}
+.is-live .design-pulse-map {
+  animation-name: design-pulse-map;
+}
+@keyframes design-pulse-list {
+  0% { transform: none; opacity: 0; }
+  4% { opacity: 1; }
+  10% { transform: translate(27px, 0); }
+  22% { transform: translate(27px, 60px); }
+  28% { transform: translate(54px, 60px); opacity: 1; }
+  32%, 100% { transform: translate(54px, 60px); opacity: 0; }
+}
+@keyframes design-pulse-map {
+  0%, 36% { transform: none; opacity: 0; }
+  40% { opacity: 1; }
+  46% { transform: translate(27px, 0); }
+  57% { transform: translate(27px, 54px); }
+  63% { transform: translate(54px, 54px); opacity: 1; }
+  67%, 100% { transform: translate(54px, 54px); opacity: 0; }
+}
+
+/* The toggle, in the specimen and in the screen, switches in both at once. */
+.is-live .design-knob {
+  animation: design-knob 9s cubic-bezier(0.6, 0, 0.2, 1) infinite;
+}
+.is-live .design-track {
+  animation: design-track 9s ease-in-out infinite;
+}
+@keyframes design-knob {
+  0%, 46%, 96%, 100% { transform: none; }
+  50%, 92% { transform: translateX(-18px); }
+}
+@keyframes design-track {
+  0%, 46%, 96%, 100% { opacity: 1; }
+  50%, 92% { opacity: 0.12; }
+}
+
+.is-live .design-tint {
+  animation: design-tint 7s ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes design-tint {
+  from { opacity: 1; }
+  to { opacity: 0.62; }
+}
+
+.is-live .design-caret {
+  animation: design-caret 1.3s steps(1) infinite;
+}
+@keyframes design-caret {
+  50% { opacity: 0; }
+}
+
+/* Parts wait beside their place, then slide in once the screen is drawn. */
+[data-near]:not(.is-live) .design-snap {
+  transform: translateX(-22px);
+}
+.is-live .design-snap {
+  animation: design-snap 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s) backwards;
+}
+@keyframes design-snap {
+  from { transform: translateX(-22px); }
+}

@@ -1,47 +1,60 @@
 /* Idle life and marks that only the opening uses. */
 
-/* The box has to match the drawing in index.html, which lands on it. */
-.hero-name {
-  width: fit-content;
-  margin-bottom: 0.22em;
-  font-size: calc(var(--k) * 58px);
-  line-height: 1;
+/* Name and role in one line, like the numbered labels of the other scenes. */
+.hero-id {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  font-size: max(11px, calc(var(--k) * 13px));
   white-space: nowrap;
 }
+.hero-id .eyebrow-line {
+  flex: 0 1 4.5em;
+}
+/* The box has to match the drawing in index.html, which lands on it. */
+.hero-name {
+  font-size: max(15px, calc(var(--k) * 20px));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 .is-compact .hero-name {
-  margin-bottom: 0.16em;
-  font-size: clamp(1.9rem, 9.4vw, 3.4rem);
+  font-size: clamp(15px, 1.5vw, 19px);
 }
-.is-compact .beat:has(.hero-id) {
-  padding-top: 2px;
+.is-compact .hero-title {
+  margin-top: 0.36em;
 }
-/* A phone on its side has no height to spare: name and role share a line. */
+/* On a phone the role takes the next line, and the name has room to grow. */
+@media (max-width: 560px) {
+  .is-compact .hero-id {
+    display: block;
+  }
+  .is-compact .hero-id .eyebrow-line {
+    display: none;
+  }
+  .is-compact .hero-name {
+    width: fit-content;
+    margin-bottom: 0.5em;
+    font-size: 18px;
+  }
+}
 @media (max-height: 480px) {
-  .is-side .beat:has(.hero-id) {
-    margin-top: -10px;
-  }
-  .is-side .hero-id {
-    display: flex;
-    align-items: baseline;
-    gap: 9px;
-  }
   .is-side .hero-name {
-    margin: 0;
-    font-size: min(4vw, 9vh);
+    font-size: 13px;
+  }
+  .is-side .hero-title {
+    margin-top: 0.24em;
   }
   .is-side .hero-id .t-eyebrow {
     font-size: 10.5px;
     letter-spacing: 0.06em;
-    white-space: nowrap;
   }
 }
 [data-loading] .hero-name {
   visibility: hidden;
 }
 
-.hero-title {
-  margin-top: 0.24em;
-}
 /* Small enough to leave air between the words and the face. */
 .story-stage:not(.is-compact) .hero-title {
   margin-top: 0.4em;

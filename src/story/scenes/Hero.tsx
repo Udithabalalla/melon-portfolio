@@ -25,9 +25,10 @@ function Opening() {
     <>
       {/* The loading screen hands its drawing of the name over to this one. */}
       <div className="hero-id">
-        <p data-name className="t-serif hero-name">
+        <p data-name className="hero-name">
           {site.name}
         </p>
+        <span aria-hidden className="eyebrow-line arrive" />
         <Eyebrow>{opening.eyebrow}</Eyebrow>
       </div>
       <Heading as="h1" script lines={opening.title} className="hero-title" />
@@ -170,5 +171,5 @@ export const hero: Scene = {
   height: 900,
   thread: THREAD,
   Art,
-  beats: [{ id: "hero", x: 313, y: 136, w: 470, near: [29, 405], content: <Opening /> }],
+  beats: [{ id: "hero", x: 313, y: 172, w: 470, near: [29, 405], content: <Opening /> }],
 };

@@ -38,6 +38,11 @@ content decides which way the view travels.
 - **Messy to clear.** The line sets out as a knot of loose strokes. They braid
   along it, join it one by one until the pencil in Design, and leave a single
   line that grows bolder up to Contact.
+- **Scribble.** On the opening screen visitors can draw on the paper. What they
+  draw becomes the knot the story starts from, and a thread unwinds out of it
+  into the line. A mouse just draws; on a touch screen the button switches from
+  scrolling to drawing; from the keyboard the button scribbles for them. The
+  knot stays until the browser tab is closed.
 - **Loading.** A line arrives tangled and leaves straight while the name is
   inked in, then the name glides to its place in the opening. It plays on every
   full load of the home page; scrolling, a tap or a key hurries it.
@@ -62,6 +67,7 @@ content decides which way the view travels.
 | How fast scrolling draws (`PACE`) and the opening | [`src/story/engine.ts`](src/story/engine.ts) |
 | How the camera follows the line | [`src/story/world.ts`](src/story/world.ts) |
 | How far the loose strokes stray (`loose`) and how bold the line is (`weight`) | each scene; drawn by [`src/story/strands.ts`](src/story/strands.ts) |
+| The scribble | [`src/story/Scribble.tsx`](src/story/Scribble.tsx); the unwinding is in [`untangle.ts`](src/story/untangle.ts), its words in `journey.ts` |
 | How much scrolling each stretch takes | [`src/story/pace.ts`](src/story/pace.ts) |
 | The loading screen | [`index.html`](index.html) draws it, [`src/story/loading.ts`](src/story/loading.ts) ends it |
 | Pens, paper, handwriting, washes | [`src/story/ink.tsx`](src/story/ink.tsx), [`story.css`](src/story/story.css) |

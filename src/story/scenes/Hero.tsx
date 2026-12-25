@@ -9,6 +9,7 @@ import { useGoTo } from "../context";
 import { Arrow, Body, Eyebrow, Heading } from "../copy";
 import { Build, Dot, Drawing, Hand } from "../ink";
 import type { Point, Scene } from "../types";
+import { KNOT } from "../untangle";
 import "./hero.css";
 import { City, CityArcs, Mountain, Ridge, Rise, Sun } from "./parts/heroHorizon";
 import { life } from "./parts/heroLife";
@@ -90,9 +91,12 @@ const KNOTS = [
 function Complexity() {
   return (
     <>
-      {KNOTS.map(({ turn, size, w, o }) => (
-        <path key={turn} className="ink" style={life({ "--w": w })} strokeOpacity={o} transform={`translate(88 412) rotate(${turn}) scale(${size}) translate(-1186 -288)`} d={TANGLE} />
-      ))}
+      {/* Until a visitor scribbles a knot of their own. */}
+      <g className="hero-knot">
+        {KNOTS.map(({ turn, size, w, o }) => (
+          <path key={turn} className="ink" style={life({ "--w": w })} strokeOpacity={o} transform={`translate(${KNOT.x} ${KNOT.y}) rotate(${turn}) scale(${size}) translate(-1186 -288)`} d={TANGLE} />
+        ))}
+      </g>
       <g className="breathe">
         <circle data-fade className="tint-wash" fillOpacity={0.55} cx={76} cy={405} r={23} />
       </g>

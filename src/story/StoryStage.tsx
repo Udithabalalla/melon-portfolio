@@ -9,6 +9,7 @@ import { prefersReducedMotion } from "../lib/motion";
 import { StoryBar, StoryHeader } from "./Chrome";
 import { createEngine, type Bookmark, type Engine, type Place } from "./engine";
 import { StoryContext } from "./context";
+import { Scribble } from "./Scribble";
 import { endLoading } from "./loading";
 import type { Scene, SceneId } from "./types";
 import { buildStrands } from "./strands";
@@ -44,6 +45,7 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
   const artWorld = useRef<HTMLDivElement>(null);
   const copyWorld = useRef<HTMLDivElement>(null);
   const pen = useRef<HTMLDivElement>(null);
+  const paper = useRef<SVGSVGElement>(null);
   const timeline = useRef<HTMLElement>(null);
   const compass = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
@@ -164,6 +166,12 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
                   <scene.Art />
                 </svg>
               ))}
+              {/* What the visitor scribbles on the opening screen: the knot, its thread, and the pen. */}
+              <svg ref={paper} data-scene={world.scenes[0].scene.id} className="scene-art scribble-paper" viewBox={`0 0 ${world.scenes[0].scene.width} ${world.scenes[0].scene.height}`} style={place(0, 0, world.scenes[0].scene.width, world.scenes[0].scene.height)}>
+                <path className="ink" />
+                <path className="ink" />
+                <circle r={7} className="tint-violet" opacity={0} />
+              </svg>
             </div>
           </div>
 
@@ -185,9 +193,10 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
 
   return (
     <StoryContext.Provider value={goTo}>
-      <div ref={stage} className="story-stage">
+      <div ref={stage} className="story-stage" data-at={at}>
         <StoryHeader chapter={chapter} beat={beat} landing={at === "start"} rewind={rewind} onRewind={toggleRewind} open={menuOpen} onOpen={setMenuOpen} onGo={goTo} />
         {story}
+        <Scribble stage={stage} paper={paper} engine={engine} at={at} />
         <StoryBar chapter={chapter} place={at} onGo={goTo} timelineRef={timeline} compassRef={compass} onStep={() => (at === "end" ? goTo("hero") : engine.current?.step(1))} />
       </div>
       <div ref={spacer} aria-hidden />

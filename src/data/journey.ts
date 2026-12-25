@@ -14,6 +14,16 @@ export const opening = {
   from: ["From", "complexity"],
 };
 
+/** The button that lets visitors scribble on the opening screen, and what it says as they do. */
+export const scribble = {
+  idle: "go on, make a mess",
+  armed: "draw with your finger",
+  drawing: "messier…",
+  tame: "too tidy. try again",
+  unwinding: "untangling…",
+  done: "untangled. again?",
+};
+
 export const ideas = {
   number: "01",
   label: "Ideas",

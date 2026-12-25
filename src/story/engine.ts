@@ -8,6 +8,7 @@
 import Lenis from "lenis";
 import { buildPace, type Pace } from "./pace";
 import type { Strand } from "./strands";
+import { KNOT } from "./untangle";
 import { buildCamera, nearest, read, STEP, VIEW_H, type Camera, type World } from "./world";
 import type { SceneId } from "./types";
 
@@ -55,6 +56,12 @@ export type Engine = {
   /** Whether scrolling back takes the drawing apart again, instead of leaving it there. */
   setRewind: (on: boolean) => void;
   bookmark: () => Bookmark;
+  /** A point of the window, in the drawing's units. */
+  toWorld: (clientX: number, clientY: number) => [number, number];
+  /** The line on the opening screen, from the knot to where it rests. */
+  opening: () => [number, number][];
+  /** Somewhere on the opening screen with room to draw. */
+  room: () => { x: number; y: number; rx: number; ry: number };
   destroy: () => void;
 };
 
@@ -520,6 +527,11 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
     scrollToS(heading, false, forget);
   }
 
+  function toWorld(clientX: number, clientY: number): [number, number] {
+    const middle = (artLeft + el.stage.clientWidth) / 2;
+    return [read(cam.cx, seen) + (clientX - middle) / k, read(cam.cy, seen) + (clientY - artTop - artH / 2) / k];
+  }
+
   function hold(on: boolean) {
     if (on === held) return;
     held = on;
@@ -653,6 +665,19 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
       rewinding = on;
     },
     bookmark: () => ({ at: seen, drawn: front, atStart: seen <= cam.start + 60 }),
+    toWorld,
+    opening: () => {
+      const from = Math.round(nearest(world, world.scenes[0].scene.id, [KNOT.x, KNOT.y]) / STEP);
+      const to = Math.round(cam.start / STEP);
+      return Array.from({ length: to - from + 1 }, (_, i) => [world.xs[from + i], world.ys[from + i]]);
+    },
+    room: () => {
+      // Below his shoulder; on a tall screen, in front of him.
+      const tall = compact && !artLeft;
+      const w = el.stage.clientWidth - artLeft;
+      const [x, y] = toWorld(artLeft + w * (tall ? 0.2 : artLeft ? 0.78 : 0.84), artTop + artH * (tall ? 0.45 : 0.7));
+      return { x, y, rx: tall ? 190 : artLeft ? 125 : 150, ry: tall ? 140 : 85 };
+    },
     destroy() {
       gone = true;
       hold(false);

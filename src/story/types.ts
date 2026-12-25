@@ -13,6 +13,8 @@ export type Point = readonly [number, number];
  */
 export type Beat = {
   id: string;
+  /** Other names that links may use for it. */
+  also?: string[];
   x: number;
   y: number;
   w: number;

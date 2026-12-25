@@ -61,7 +61,7 @@ export type Engine = {
 type Mark = { el: SVGElement; kind: "stroke" | "fade" | "write"; len: number; a: number; b: number; done: boolean };
 type Box = { x0: number; y0: number; x1: number; y1: number };
 type Build = { el: SVGGElement; scene: number; s0: number; s1: number; p: number; marks: Mark[]; done: boolean; box: Box; away: boolean };
-type BeatRef = { id: string; el: HTMLElement; s: number; settle: number; settleCompact: number; in: boolean; top: number; height: number; past: boolean };
+type BeatRef = { id: string; also: string[]; el: HTMLElement; s: number; settle: number; settleCompact: number; in: boolean; top: number; height: number; past: boolean };
 
 /** The timeline's stops, in order. Contact shares the last one. */
 const CHAPTERS: SceneId[] = ["ideas", "design", "interfaces", "people"];
@@ -78,7 +78,7 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
  * Pixels of scrolling per pixel of line. On wide screens the line outruns the
  * wheel a little. On small ones the copy takes turns, so it needs longer.
  */
-const PACE = { wide: 0.68, tall: 1.1, side: 0.85 };
+const PACE = { wide: 0.62, tall: 1.05, side: 0.8 };
 /** Seconds an object takes to draw at the very fastest. */
 const FASTEST = 0.9;
 const OPENING = 3.4;
@@ -111,10 +111,11 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
   world.scenes.forEach(({ scene, ox, oy, s0, s1 }, i) => {
     const root = el.stage.querySelector(`[data-art="${scene.id}"]`)!;
     root.querySelectorAll<SVGGElement>("[data-near]").forEach((g) => {
-      const [x, y] = g.dataset.near!.split(" ").map(Number);
-      const span = Number(g.dataset.span);
+      const at = g.dataset.near!.split(" ").map(Number);
+      const [x, y, scale] = placed(g, at[0], at[1]);
+      const span = Number(g.dataset.span) * scale;
       // Finish before the line does, however late the object starts.
-      const from = Math.min(nearest(world, scene.id, [x, y]) + Number(g.dataset.after), world.total - span * 0.6);
+      const from = Math.min(nearest(world, scene.id, [x, y]) + Number(g.dataset.after) * scale, world.total - span * 0.6);
       const box = boxOf(g, ox, oy);
       builds.push({ el: g, scene: i, s0: Math.max(s0 - 200, Math.min(from, s1 + 400)), s1: from + span, p: 0, marks: collect(g), done: false, box, away: false });
     });
@@ -132,15 +133,23 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
     stroke.style.strokeDashoffset = `${len}`;
   }
 
-  /** Where an object lies in the world, whatever groups it sits in. */
-  function boxOf(g: SVGGElement, ox: number, oy: number): Box {
-    const b = g.getBBox();
-    let [x, y] = [b.x, b.y];
+  /** A point of an object in the scene's units, and the object's scale, whatever groups it sits in. */
+  function placed(g: SVGGElement, x: number, y: number) {
+    let scale = 1;
     for (let n = g.parentElement as Element | null; n instanceof SVGGElement; n = n.parentElement) {
       const m = n.transform.baseVal.consolidate()?.matrix;
-      if (m) [x, y] = [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+      if (!m) continue;
+      [x, y] = [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f];
+      scale *= Math.hypot(m.a, m.b);
     }
-    return { x0: ox + x, y0: oy + y, x1: ox + x + b.width, y1: oy + y + b.height };
+    return [x, y, scale];
+  }
+
+  /** Where an object lies in the world. */
+  function boxOf(g: SVGGElement, ox: number, oy: number): Box {
+    const b = g.getBBox();
+    const [x, y, scale] = placed(g, b.x, b.y);
+    return { x0: ox + x, y0: oy + y, x1: ox + x + b.width * scale, y1: oy + y + b.height * scale };
   }
 
   function collect(g: SVGGElement): Mark[] {
@@ -207,6 +216,7 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
   const beats: BeatRef[] = world.scenes.flatMap(({ scene, oy }) =>
     scene.beats.map((b) => ({
       id: b.id,
+      also: b.also ?? [],
       el: el.copy.querySelector<HTMLElement>(`[data-beat="${b.id}"]`)!,
       s: nearest(world, scene.id, b.near),
       settle: b.settle ?? 220,
@@ -486,10 +496,12 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
   };
   lenis?.on("virtual-scroll", forget);
 
+  const named = (id: string) => beats.find((b) => b.id === id || b.also.includes(id));
+
   function goTo(id: string, instant = false) {
     hold(false);
     forget();
-    const b = beats.find((q) => q.id === id);
+    const b = named(id);
     if (b) return scrollToS(rest(b), instant);
     const p = world.scenes.find((q) => q.scene.id === id);
     if (p) goTo(p.scene.beats[0].id, instant);
@@ -592,7 +604,7 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
     for (const b of builds) if (b.s0 < front - 700) drawBuild(b, 1);
   }
 
-  if (opts.anchor && (beats.some((b) => b.id === opts.anchor) || world.scenes.some((p) => p.scene.id === opts.anchor))) {
+  if (opts.anchor && (named(opts.anchor) || world.scenes.some((p) => p.scene.id === opts.anchor))) {
     goTo(opts.anchor, true);
     settleAt(position());
   } else if (opts.resume) {
@@ -621,7 +633,7 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
       world,
       start: () => cam.start,
       at: position,
-      rest: (id: string) => rest(beats.find((b) => b.id === id)!),
+      rest: (id: string) => rest(named(id)!),
       seek: (s: number) => {
         scrollToS(s, true);
         opening = 1;

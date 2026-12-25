@@ -45,16 +45,21 @@
   stroke-opacity: 0.4;
 }
 
+/* Smaller drawings, with the pen as broad as everywhere else. */
+.is-small {
+  --fine: 1.5;
+}
+
 /* ── Pointing at a project wakes its drawing ───────────── */
 .story-stage .scene-art .wake {
   transition: fill 0.7s ease, fill-opacity 0.7s ease;
 }
-.story-stage:has([data-beat="dispatcher-console-settings-and-map"] a:is(:hover, :focus-visible)) [data-exhibit="dispatcher-console-settings-and-map"] .wake,
-.story-stage:has([data-beat="service-projects"] a:is(:hover, :focus-visible)) [data-exhibit="service-projects"] .wake,
-.story-stage:has([data-beat="workforce-planning-research"] a:is(:hover, :focus-visible)) [data-exhibit="workforce-planning-research"] .wake,
-.story-stage:has([data-beat="lumora-caregiver-companion"] a:is(:hover, :focus-visible)) [data-exhibit="lumora-caregiver-companion"] .wake,
-.story-stage:has([data-beat="cse-analyzer"] a:is(:hover, :focus-visible)) [data-exhibit="cse-analyzer"] .wake,
-.story-stage:has([data-beat="vision-optical-erp"] a:is(:hover, :focus-visible)) [data-exhibit="vision-optical-erp"] .wake {
+.story-stage:has([data-project="dispatcher-console-settings-and-map"]:is(:hover, :focus-visible)) [data-exhibit="dispatcher-console-settings-and-map"] .wake,
+.story-stage:has([data-project="service-projects"]:is(:hover, :focus-visible)) [data-exhibit="service-projects"] .wake,
+.story-stage:has([data-project="workforce-planning-research"]:is(:hover, :focus-visible)) [data-exhibit="workforce-planning-research"] .wake,
+.story-stage:has([data-project="lumora-caregiver-companion"]:is(:hover, :focus-visible)) [data-exhibit="lumora-caregiver-companion"] .wake,
+.story-stage:has([data-project="cse-analyzer"]:is(:hover, :focus-visible)) [data-exhibit="cse-analyzer"] .wake,
+.story-stage:has([data-project="vision-optical-erp"]:is(:hover, :focus-visible)) [data-exhibit="vision-optical-erp"] .wake {
   fill: rgb(var(--violet));
   fill-opacity: var(--wake-to, 0.45);
 }
@@ -111,6 +116,44 @@
 }
 .project:is(:hover, :focus-visible) .project-open {
   border-color: rgb(var(--violet));
+}
+
+/* The projects that share a view: each line sits under its drawing. */
+.quick-stops {
+  display: grid;
+  grid-template-columns: 353fr 323fr 334fr;
+  margin-top: calc(var(--k) * 14px);
+}
+.quick-stop {
+  display: inline-block;
+}
+.quick-stop .t-serif {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: calc(var(--k) * 36px);
+}
+.quick-stop .arrow {
+  width: 0.6em;
+  height: 0.34em;
+}
+.quick-stop .t-eyebrow {
+  margin-top: 0.5em;
+}
+.is-compact .quick-stops {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.is-compact .quick-stop {
+  min-height: 44px;
+}
+.is-compact .quick-stop .t-serif {
+  font-size: clamp(1.4rem, 6vw, 2.2rem);
+}
+.is-side .quick-stop .t-serif {
+  font-size: clamp(1.2rem, min(3vw, 6vh), 2.2rem);
 }
 
 /* ── Quiet life ────────────────────────────────────────── */

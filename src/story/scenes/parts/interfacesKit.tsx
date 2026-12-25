@@ -26,6 +26,10 @@ export function flow(knots: readonly Knot[]) {
   }, `M${f(knots[0][0])} ${f(knots[0][1])}`);
 }
 
+/** The later projects share one view: their drawings, and the line through them, are this much smaller. */
+const SMALL = { scale: 0.62, from: 2760, x: 2800, y: 96 };
+export const smaller = ([x, y, ...way]: Knot): Knot => [SMALL.x + (x - SMALL.from) * SMALL.scale, SMALL.y + y * SMALL.scale, ...way];
+
 /** Loose parallel shading inside a box, leaning to the right by `lean`. */
 export function hatch(x: number, y: number, w: number, h: number, gap = 5, lean = 6, seed = 1) {
   const r = rng(seed);
@@ -62,6 +66,11 @@ export function Guide({ d, start, end, tone = "ink" }: { d: string; start?: read
 }
 
 /** Everything that belongs to one project. It wakes when the project's link is pointed at. */
-export function Exhibit({ slug, children }: { slug: string; children: ReactNode }) {
-  return <g data-exhibit={slug}>{children}</g>;
+export function Exhibit({ slug, small, children }: { slug: string; small?: boolean; children: ReactNode }) {
+  const fit = small ? `translate(${SMALL.x} ${SMALL.y}) scale(${SMALL.scale}) translate(${-SMALL.from} 0)` : undefined;
+  return (
+    <g data-exhibit={slug} className={small ? "is-small" : undefined} transform={fit}>
+      {children}
+    </g>
+  );
 }

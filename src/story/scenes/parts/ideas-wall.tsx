@@ -67,7 +67,7 @@ function Hills() {
 export function Wall() {
   return (
     <g className="ideas-wall" transform="translate(0 40)" style={weight(1.2)}>
-      <Build near={[1640, 640]} after={40} span={420}>
+      <Build near={[1640, 600]} after={40} span={420}>
         <path className="ink" d="M1660 196C1780 246 1900 262 1990 252C2090 242 2180 222 2262 186" />
         <Pin x={1660} y={196} r={4} />
         <Pin x={2262} y={186} r={4} />

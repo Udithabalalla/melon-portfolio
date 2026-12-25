@@ -31,10 +31,13 @@ content decides which way the view travels.
 | Hero | sideways | the profile, whose thoughts become interfaces |
 | 01 Ideas | sideways | research stops, the thinker and the wall, then About |
 | 02 Design | down | pencil sketches, wireframes, a design system (skills) |
-| 03 Interfaces | sideways | one drawing per case study |
+| 03 Interfaces | sideways | a stop for each main project, then three quick stops in one view |
 | 04 People | down | a mountain path with a ledge per role, then studies |
 | Contact | sideways | two people talking, the tangle resolved |
 
+- **Messy to clear.** The line sets out as a knot of loose strokes. They braid
+  along it, join it one by one until the pencil in Design, and leave a single
+  line that grows bolder up to Contact.
 - **Loading.** A line arrives tangled and leaves straight while the name is
   inked in, then the name glides to its place in the opening. It plays on every
   full load of the home page; scrolling, a tap or a key hurries it.
@@ -58,10 +61,11 @@ content decides which way the view travels.
 | The order of scenes | [`src/pages/Line.tsx`](src/pages/Line.tsx) |
 | How fast scrolling draws (`PACE`) and the opening | [`src/story/engine.ts`](src/story/engine.ts) |
 | How the camera follows the line | [`src/story/world.ts`](src/story/world.ts) |
+| How far the loose strokes stray (`loose`) and how bold the line is (`weight`) | each scene; drawn by [`src/story/strands.ts`](src/story/strands.ts) |
 | How much scrolling each stretch takes | [`src/story/pace.ts`](src/story/pace.ts) |
 | The loading screen | [`index.html`](index.html) draws it, [`src/story/loading.ts`](src/story/loading.ts) ends it |
 | Pens, paper, handwriting, washes | [`src/story/ink.tsx`](src/story/ink.tsx), [`story.css`](src/story/story.css) |
-| The three people | [`src/story/art/`](src/story/art) |
+| The people | [`src/story/art/`](src/story/art) |
 
 The loading screen has the name as outlines, not text, so it can show before
 any font has loaded. If the name in `content.ts` changes, redraw it there too.
@@ -77,6 +81,9 @@ any font has loaded. If the name in `content.ts` changes, redraw it there too.
 - **Adding a case study:** add it to `projects` in `content.ts`, then give its
   slug a place in `PLACES` and a drawing in
   [`Interfaces.tsx`](src/story/scenes/Interfaces.tsx).
+- **Quick stops:** the projects listed in `QUICK` in `journey.ts` share one
+  view, with smaller drawings. Moving a project in or out of that list also
+  means moving its drawing in `Interfaces.tsx`.
 - **Adding a job:** add it to `experience` in `content.ts`, then give its start
   year a place in `PLACES` and a ledge with a drawing in
   [`People.tsx`](src/story/scenes/People.tsx). Until then the home page leaves

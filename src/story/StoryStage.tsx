@@ -125,7 +125,7 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
   const goTo = useCallback((id: string) => {
     engine.current?.goTo(id);
     // Keyboards and screen readers go along, so the next Tab continues from there.
-    stage.current?.querySelector<HTMLElement>(`[data-beat="${id}"]`)?.focus({ preventScroll: true });
+    stage.current?.querySelector<HTMLElement>(`[data-beat="${id}"], [data-project="${id}"]`)?.focus({ preventScroll: true });
     // Keep the address shareable without adding a step to the back button.
     address.current = id === "hero" ? "" : `#${id}`;
     history.replaceState(history.state, "", `/${address.current}`);

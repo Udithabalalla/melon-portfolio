@@ -2,12 +2,13 @@
 // together, and in each one it becomes part of the thing it was: a road, the
 // link between jobs, a journey, a heart, a trend, a pair of glasses.
 
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { interfaces, work } from "../../data/journey";
+import { interfaces, quickStops, work } from "../../data/journey";
 import { Arrow, Body, Eyebrow, Heading, placed } from "../copy";
 import type { Place, Scene } from "../types";
 import { DispatcherConsole } from "./parts/interfacesDispatcher";
-import { Exhibit, flow } from "./parts/interfacesKit";
+import { Exhibit, flow, type Knot, smaller } from "./parts/interfacesKit";
 import { Lumora } from "./parts/interfacesLumora";
 import { CseAnalyzer, TREND } from "./parts/interfacesMarket";
 import { BROW, VisionOptical } from "./parts/interfacesOptical";
@@ -45,31 +46,34 @@ const LINE = flow([
   [2502, 312, 2],
   [2588, 254, -34],
   [2664, 212, -12],
-  // Down past the calendar to a family's front door.
-  [2778, 330, 86],
-  [2790, 560, 86],
-  [2864, 668, 4],
-  [2936, 560, -92],
-  // A heart in one stroke.
-  [2954, 424, -50],
-  [3002, 364, -92],
-  [2978, 338, 184],
-  [2954, 360, 102, -102],
-  [2930, 338, 176],
-  [2906, 364, 88],
-  [2954, 424, 50],
-  [3014, 440, -24],
-  [3082, 310, -74],
-  [3166, 252, 0],
-  [3264, 266, 16],
-  [3346, 410, 82],
-  // The market's trend, and on into the forecast.
-  ...TREND,
-  // The brow, bridge and arm of the glasses, and away down.
-  ...BROW,
-  [4378, 550, 95],
-  [4362, 720, 88],
-  [4380, 900, 90],
+  // From here on the drawings are smaller, and share one view.
+  ...([
+    // Down past the calendar to a family's front door.
+    [2778, 330, 86],
+    [2790, 560, 86],
+    [2864, 668, 4],
+    [2936, 560, -92],
+    // A heart in one stroke.
+    [2954, 424, -50],
+    [3002, 364, -92],
+    [2978, 338, 184],
+    [2954, 360, 102, -102],
+    [2930, 338, 176],
+    [2906, 364, 88],
+    [2954, 424, 50],
+    [3014, 440, -24],
+    [3082, 310, -74],
+    [3166, 252, 0],
+    [3264, 266, 16],
+    [3346, 410, 82],
+    // The market's trend, and on into the forecast.
+    ...TREND,
+    // The brow, bridge and arm of the glasses, and away down.
+    ...BROW,
+    [4378, 550, 95],
+  ] satisfies Knot[]).map(smaller),
+  [3812, 660, 90],
+  [3812, 900, 90],
 ]);
 
 function Art() {
@@ -84,13 +88,13 @@ function Art() {
       <Exhibit slug="workforce-planning-research">
         <WorkforcePlanning />
       </Exhibit>
-      <Exhibit slug="lumora-caregiver-companion">
+      <Exhibit small slug="lumora-caregiver-companion">
         <Lumora />
       </Exhibit>
-      <Exhibit slug="cse-analyzer">
+      <Exhibit small slug="cse-analyzer">
         <CseAnalyzer />
       </Exhibit>
-      <Exhibit slug="vision-optical-erp">
+      <Exhibit small slug="vision-optical-erp">
         <VisionOptical />
       </Exhibit>
     </>
@@ -99,7 +103,7 @@ function Art() {
 
 function Project({ slug, name, line, category, year }: (typeof work)[number]) {
   return (
-    <Link to={`/work/${slug}`} className="project has-arrow arrive block">
+    <Link to={`/work/${slug}`} data-project={slug} className="project has-arrow arrive block">
       <span className="t-eyebrow">
         {category} · {year}
       </span>
@@ -114,20 +118,40 @@ function Project({ slug, name, line, category, year }: (typeof work)[number]) {
   );
 }
 
+/** The projects that share a view: a line each, under their drawings. */
+function QuickStops() {
+  return (
+    <>
+      <p className="t-hand arrive">{quickStops.label}</p>
+      <ul className="quick-stops">
+        {quickStops.work.map(({ slug, name, category, year }, i) => (
+          <li key={slug}>
+            <Link to={`/work/${slug}`} data-project={slug} className="project quick-stop has-arrow arrive" style={{ "--i": i + 1 } as CSSProperties}>
+              <span className="t-serif">
+                {name} <Arrow />
+              </span>
+              <span className="t-eyebrow">
+                {category} · {year}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 /** Where each project's words sit, and when they arrive, by slug. */
 const PLACES: Partial<Record<string, Place>> = {
   "dispatcher-console-settings-and-map": { x: 1084, y: 556, w: 384, near: [1000, 566], settle: 420 },
   "service-projects": { x: 1494, y: 124, w: 372, near: [1500, 440], settle: 590, lower: 110 },
   "workforce-planning-research": { x: 2212, y: 560, w: 340, near: [2180, 520], settle: 655 },
-  "lumora-caregiver-companion": { x: 3030, y: 572, w: 320, near: [2790, 560], settle: 1100 },
-  "cse-analyzer": { x: 3414, y: 126, w: 340, near: [3330, 380], settle: 710, lower: 130 },
-  "vision-optical-erp": { x: 3956, y: 566, w: 360, near: [3936, 434], settle: 505 },
 };
 
 export const interfacesScene: Scene = {
   id: "interfaces",
   axis: "x",
-  width: 4600,
+  width: 4000,
   height: 900,
   thread: LINE,
   weight: 1.7,
@@ -150,5 +174,6 @@ export const interfacesScene: Scene = {
       ),
     },
     ...placed(work, PLACES, (p) => p.slug, "Interfaces.tsx").map(({ entry, place }) => ({ id: entry.slug, ...place, content: <Project {...entry} /> })),
+    { id: "quick-stops", also: quickStops.work.map((p) => p.slug), x: 2800, y: 584, w: 1010, near: [2830, 500], settle: 1500, settleCompact: 1460, content: <QuickStops /> },
   ],
 };

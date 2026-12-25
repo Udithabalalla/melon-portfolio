@@ -57,7 +57,10 @@ export const interfaces = {
   body: `${count(projects.length)} projects where dense systems, data and AI became something people could simply use.`,
 };
 
-export const work = projects.map((p) => ({
+/** The projects that share one view on the home page, in the order they are drawn. The rest get a stop each. */
+const QUICK = ["lumora-caregiver-companion", "cse-analyzer", "vision-optical-erp"];
+
+const all = projects.map((p) => ({
   slug: p.slug,
   name: p.cover.text,
   // One supporting line: the full title, or the summary when the title says no more than the name.
@@ -65,6 +68,12 @@ export const work = projects.map((p) => ({
   category: p.category,
   year: p.year,
 }));
+
+export const work = all.filter((p) => !QUICK.includes(p.slug));
+export const quickStops = {
+  label: `and ${count(QUICK.length).toLowerCase()} quick stops`,
+  work: QUICK.flatMap((slug) => all.filter((p) => p.slug === slug)),
+};
 
 export const people = {
   number: "04",

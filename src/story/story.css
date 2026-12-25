@@ -52,10 +52,14 @@
   stroke: rgb(var(--ink-line));
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: calc(var(--w, 1.4) * var(--pen-w) * 1px);
+  stroke-width: calc(var(--w, 1.4) * var(--pen-w) * var(--fine, 1) * 1px);
 }
 .thread {
   --w: 1.5;
+}
+/* Loose strokes lie close together on a small screen. */
+.is-compact [data-strand] {
+  --fine: 0.65;
 }
 .ink-fine {
   --w: 0.9;

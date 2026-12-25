@@ -58,6 +58,13 @@ export const designScene: Scene = {
   width: 1600,
   height: 2700,
   thread,
+  weight: 1.5,
+  // The last loose strokes meet at the point of the pencil.
+  loose: [
+    [[1180, 0], 9],
+    [[1261, 389], 4],
+    [PENCIL.tip, 0],
+  ],
   Art,
   beats: [
     {

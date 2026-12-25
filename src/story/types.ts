@@ -45,6 +45,13 @@ export type Scene = {
    * scene enters.
    */
   thread: string;
+  /** Thickness of the line here. It grows surer as the story goes on. */
+  weight?: number;
+  /**
+   * How far loose strokes stray from the line, in units, at points along it.
+   * Past 22 they curl into a tangle; at 0 they have joined it.
+   */
+  loose?: (readonly [Point, number])[];
   Art: ComponentType;
   beats: Beat[];
 };

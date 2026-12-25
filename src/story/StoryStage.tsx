@@ -11,6 +11,7 @@ import { createEngine, type Bookmark, type Engine, type Place } from "./engine";
 import { StoryContext } from "./context";
 import { endLoading } from "./loading";
 import type { Scene, SceneId } from "./types";
+import { buildStrands } from "./strands";
 import { useRewind } from "./useRewind";
 import { buildWorld, type World } from "./world";
 import "./story.css";
@@ -59,6 +60,7 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
   const address = useRef(hash);
 
   const world = useMemo<World>(() => buildWorld(scenes), [scenes]);
+  const strands = useMemo(() => buildStrands(world), [world]);
 
   useEffect(() => {
     document.title = `${site.name} — ${site.role}`;
@@ -77,6 +79,7 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
       },
       {
         world,
+        strands,
         reduced: prefersReducedMotion,
         resume: arrival.resume,
         anchor: arrival.resume ? undefined : arrival.hash.slice(1) || undefined,
@@ -91,9 +94,9 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
       e.destroy();
       engine.current = null;
     };
-  }, [world, arrival]);
+  }, [world, strands, arrival]);
 
-  useEffect(() => engine.current?.setRewind(rewind), [rewind, world, arrival]);
+  useEffect(() => engine.current?.setRewind(rewind), [rewind, world, strands, arrival]);
 
   // Leaves a bookmark for the way back. A layout effect, because it has to
   // happen before the next page scrolls to its own top.
@@ -145,9 +148,10 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
         <main id="story">
           <div aria-hidden className="art-window">
             <div ref={threadWorld} className="world">
-              {world.scenes.map(({ scene, ox, oy }) => (
+              {world.scenes.map(({ scene, ox, oy }, i) => (
                 <svg key={scene.id} data-scene={scene.id} className="scene-art" viewBox={`0 0 ${scene.width} ${scene.height}`} style={place(ox, oy, scene.width, scene.height)}>
-                  <path data-thread={scene.id} d={scene.thread} className="thread" />
+                  {strands.map((s, n) => s.scene === i && <path key={n} data-strand d={s.d} className="thread" strokeOpacity={s.o} style={{ "--w": s.w } as CSSProperties} />)}
+                  <path data-thread={scene.id} d={scene.thread} className="thread" style={{ "--w": scene.weight } as CSSProperties} />
                 </svg>
               ))}
               <div className="pulse" />
@@ -176,7 +180,7 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
           </div>
         </main>
     ),
-    [world]
+    [world, strands]
   );
 
   return (

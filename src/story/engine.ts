@@ -7,7 +7,8 @@
 
 import Lenis from "lenis";
 import { buildPace, type Pace } from "./pace";
-import { buildCamera, nearest, read, VIEW_H, type Camera, type World } from "./world";
+import type { Strand } from "./strands";
+import { buildCamera, nearest, read, STEP, VIEW_H, type Camera, type World } from "./world";
 import type { SceneId } from "./types";
 
 export type EngineElements = {
@@ -31,6 +32,8 @@ export type Bookmark = { at: number; drawn: number; atStart: boolean };
 
 export type EngineOptions = {
   world: World;
+  /** The loose strokes around the line, in the order they are on the page. */
+  strands: Strand[];
   reduced: boolean;
   /** Continue from here, instead of playing the opening. */
   resume?: Bookmark;
@@ -101,6 +104,9 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
     return { path, len: path.getTotalLength(), s0, s1, state: 0 };
   });
 
+  const strandEls = el.stage.querySelectorAll<SVGPathElement>("[data-strand]");
+  const loose = opts.strands.map((strand, i) => ({ ...strand, path: strandEls[i], len: strandEls[i].getTotalLength(), state: -1 }));
+
   const builds: Build[] = [];
   world.scenes.forEach(({ scene, ox, oy, s0, s1 }, i) => {
     const root = el.stage.querySelector(`[data-art="${scene.id}"]`)!;
@@ -117,7 +123,7 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
 
   // Everything is measured before anything is changed: going back and forth
   // makes the browser lay the page out again for every stroke.
-  for (const { path, len } of threads) hide(path, len, 10);
+  for (const { path, len } of [...threads, ...loose]) hide(path, len, 10);
   for (const b of builds) for (const m of b.marks) if (m.kind === "stroke") hide(m.el, m.len, 4);
 
   /** Winds a stroke back to its start. */
@@ -373,6 +379,17 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
       th.path.style.visibility = "";
       th.path.style.strokeDashoffset = state === 2 ? "0" : `${th.len - (front - th.s0)}`;
       th.state = state;
+    }
+
+    for (const l of loose) {
+      const at = front - l.lag;
+      const state = at >= l.s1 ? 2 : at > l.s0 ? 1 : 0;
+      if (state !== 1 && state === l.state) continue;
+      if (state !== l.state) l.path.style.visibility = state ? "" : "hidden";
+      l.state = state;
+      const f = clamp((at - l.s0) / STEP, 0, l.part.length - 1);
+      const i = Math.min(l.part.length - 2, Math.floor(f));
+      l.path.style.strokeDashoffset = `${l.len * (1 - l.part[i] - (l.part[i + 1] - l.part[i]) * (f - i))}`;
     }
 
     // Everything along it. Finished drawings rest while they are out of sight.

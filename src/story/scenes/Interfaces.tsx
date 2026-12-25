@@ -130,6 +130,7 @@ export const interfacesScene: Scene = {
   width: 4600,
   height: 900,
   thread: LINE,
+  weight: 1.7,
   Art,
   beats: [
     {

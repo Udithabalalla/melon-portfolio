@@ -77,18 +77,30 @@ function Figure() {
   );
 }
 
+/** The knot that opens the loading screen, and that the last scene unties. */
+const TANGLE =
+  "M1130 280C1145.6 279.2 1156.4 295.3 1172 295.2C1181.4 295.2 1192 296.5 1198.2 289.5C1202.2 285 1205.5 279.1 1203.9 273.3C1201.7 265.6 1191 264.3 1183 263.9C1173.6 263.4 1162.7 265.9 1158.2 274.1C1154.3 281.2 1156.9 289.6 1159.8 297.1C1165.2 310.9 1179.8 326.1 1194 321.9C1203.4 319.1 1209.3 310 1212.6 300.8C1216.5 289.8 1215.5 277.2 1208.9 267.6C1203.8 260.3 1196.8 252.7 1188 253.3C1180.5 253.8 1174 259 1170.6 265.7C1167.4 272 1164 282.7 1170.3 286C1174 287.9 1177.9 285.7 1182 285.3C1190.2 284.4 1199.6 286.8 1205.2 280.6C1208.6 276.9 1211.6 272.1 1210.4 267.2C1208.8 260.4 1199 259.7 1192 259.3C1183.7 258.9 1173.7 260.3 1169.8 267.6C1166.7 273.5 1168.6 280.4 1171.3 286.5C1176.2 297.9 1190.1 300.6 1202 304";
+const KNOTS = [
+  { turn: 0, size: 1.75, w: 0.8, o: 1 },
+  { turn: 97, size: 1.6, w: 0.6, o: 0.75 },
+  { turn: 205, size: 1.9, w: 0.45, o: 0.6 },
+];
+
 /** Where the line sets out. */
 function Complexity() {
   return (
     <>
+      {KNOTS.map(({ turn, size, w, o }) => (
+        <path key={turn} className="ink" style={life({ "--w": w })} strokeOpacity={o} transform={`translate(92 420) rotate(${turn}) scale(${size}) translate(-1186 -288)`} d={TANGLE} />
+      ))}
       <g className="breathe">
         <circle data-fade className="tint-wash" fillOpacity={0.55} cx={76} cy={405} r={23} />
       </g>
       <circle data-fade className="tint-violet pulse-ring" fillOpacity={0.3} cx={76} cy={405} r={15} />
       <Dot x={76} y={405} r={7} tone="violet" />
-      <Dot x={104} y={381} r={2} />
-      <Hand x={114} y={362} lines={opening.from} size={32} rot={-14} />
-      <path className="ink ink-fine" d="M212 384C234 400 214 440 167 459" />
+      <Dot x={121} y={338} r={2} />
+      <Hand x={132} y={318} lines={opening.from} size={32} rot={-14} />
+      <path className="ink ink-fine" d="M236 338C262 366 236 436 167 459" />
       <Dot x={167} y={459} />
       <Dot x={249} y={599} />
     </>
@@ -170,6 +182,22 @@ export const hero: Scene = {
   width: 1600,
   height: 900,
   thread: THREAD,
+  weight: 1.3,
+  // A tangle at "complexity", looser under the words, and out of the way of the figure.
+  loose: [
+    [[-60, 405], 30],
+    [[60, 405], 44],
+    [[150, 440], 40],
+    [[249, 599], 20],
+    [[540, 703], 17],
+    [[830, 691], 5],
+    [[974, 600], 2.5],
+    [[977, 493], 4],
+    [[1122, 456], 9],
+    [[1313, 374], 11],
+    [[1393, 250], 10],
+    [[1600, 118], 18],
+  ],
   Art,
   beats: [{ id: "hero", x: 313, y: 172, w: 470, near: [29, 405], content: <Opening /> }],
 };

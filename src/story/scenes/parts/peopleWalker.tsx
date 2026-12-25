@@ -1,10 +1,19 @@
-// The one person on the mountain: someone walking on, seen from behind.
+// The one person on the mountain: the thinker from Ideas, walking on, seen from
+// behind. It is the same head of hair, turned the other way.
 
 import type { ReactNode } from "react";
+import { thinker } from "../../art/thinker";
 import { type WalkerMark, walker } from "../../art/walker";
-import { Build } from "../../ink";
-import type { Point } from "../../types";
-import { nib, vars } from "./peopleMarks";
+import { Build, Drawing } from "../../ink";
+import type { InkDrawing, Point } from "../../types";
+import { nib } from "./peopleMarks";
+
+/** The thinker's hair: its shape, and the strokes that lie in and around it. */
+const hair: InkDrawing = {
+  fills: thinker.fills.slice(0, 1),
+  // It is drawn at less than half the size, so the pen has to be broader.
+  strokes: thinker.strokes.slice(5, 17).map((s) => ({ ...s, w: (s.w ?? 1) * 1.7 })),
+};
 
 function Marks({ of }: { of: WalkerMark[] }) {
   return (
@@ -37,10 +46,10 @@ export function Walker({ x, y, near }: { x: number; y: number; near: Point }) {
         110,
         120,
         <>
-          <Marks of={walker.hair} />
-          <g className="sway" style={vars({ "--t": "4.6s", "--a": "2.4deg", "--from": "4% 18%" })}>
-            <Marks of={walker.tail} />
+          <g transform="translate(-12 -182) scale(-0.38 0.44) translate(-871 -504)">
+            <Drawing data={hair} />
           </g>
+          <Marks of={walker.ear} />
         </>,
       )}
       {pass(130, 190, <Marks of={walker.gear} />)}

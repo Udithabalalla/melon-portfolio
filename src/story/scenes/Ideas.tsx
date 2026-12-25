@@ -46,9 +46,9 @@ export const ideasScene: Scene = {
   weight: 1.4,
   loose: [
     [[0, 118], 18],
-    [[89, 200], 20],
-    [[214, 521], 14],
-    [[425, 612], 13],
+    [[89, 200], 16],
+    [[214, 521], 9],
+    [[425, 612], 8],
     [[652, 676], 6],
     [[983, 638], 5],
     [[1190, 682], 12],
@@ -61,15 +61,15 @@ export const ideasScene: Scene = {
   beats: [
     {
       id: "ideas",
-      x: 326,
-      y: 155,
+      x: 292,
+      y: 124,
       w: 470,
       near: [212, 520],
       settle: 1010,
       content: (
         <>
           <Eyebrow number={ideas.number}>{ideas.label}</Eyebrow>
-          <Heading lines={ideas.title} className="mt-[0.3em]" />
+          <Heading lines={ideas.title} className="ideas-title mt-[0.3em]" />
           <Body className="mt-[0.7em] max-w-[21em]">{ideas.body}</Body>
         </>
       ),

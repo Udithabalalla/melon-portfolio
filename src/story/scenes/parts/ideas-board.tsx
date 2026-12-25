@@ -5,27 +5,6 @@ import { Photograph } from "./ideas-girl";
 import { Arc, Note, Pin, QuoteMark, Someone } from "./ideas-marks";
 import { vars, weight } from "./ideas-pen";
 
-function PinnedNote() {
-  return (
-    <Build near={[764, 664]} span={260}>
-      <Dot x={761} y={402} r={1.8} />
-      <Arc d="M683 532C684 520 690 508 701 500" dotted />
-      <g className="twinkle" style={vars({ "--t": "5s" })}>
-        <Pin x={683} y={532} r={2.6} />
-      </g>
-      <g className="sway" style={vars({ "--t": "8s", "--a": "0.8deg", "--from": "34% 12%" })}>
-        <path d="M694 446L738 428L742 470L708 494Z" className="tint-wash" fillOpacity={0.8} data-fade />
-        <Note x={709} y={459.5} w={59} h={78} rot={-18.5} seed={21} rows={6}>
-          <QuoteMark x={8} y={11} size={0.55} rot={0} />
-        </Note>
-        <circle cx={736} cy={447.5} r={9.4} className="tint-paper" data-fade />
-        <circle cx={736} cy={447.5} r={9.4} className="ink ink-fine" />
-        <Pin x={736} y={447.5} r={4.8} />
-      </g>
-    </Build>
-  );
-}
-
 function Polaroid() {
   return (
     <Build near={[764, 664]} after={60} span={340}>
@@ -167,7 +146,6 @@ export function Board() {
     // A lighter pen than the thinker's, so he stays in front.
     <g style={weight(1.05)} strokeOpacity={0.85}>
       <Polaroid />
-      <PinnedNote />
       <Journey />
       <Clippings />
       <Quotes />

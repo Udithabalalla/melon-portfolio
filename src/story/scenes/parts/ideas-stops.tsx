@@ -9,7 +9,7 @@ function Observe() {
     <>
       <Build near={[88, 391]} span={200}>
         <Dot x={88} y={391} r={3.6} />
-        <Hand x={98} y={374} lines={["Observe"]} size={34} rot={-17} />
+        <Hand x={166} y={466} lines={["Observe"]} size={28} rot={-9} />
       </Build>
       <Build near={[88, 391]} after={90} span={260}>
         <g className="float" style={vars({ "--t": "8s", "--a": 3 })}>
@@ -20,7 +20,6 @@ function Observe() {
           <circle cx="158" cy="396" r="3" className="ink ink-fine" />
           <Scribble x={154} y={405} w={33} rows={3} gap={7.5} seed={4} />
         </g>
-        <Hand x={176} y={474} lines={["Real people", "Real context"]} size={26} rot={-13} />
       </Build>
     </>
   );
@@ -31,7 +30,7 @@ function Connect() {
     <>
       <Build near={[311, 552]} span={200}>
         <Dot x={311} y={552} r={3.6} />
-        <Hand x={322} y={540} lines={["Connect"]} size={34} rot={-17} />
+        <Hand x={278} y={654} lines={["Connect"]} size={28} rot={-9} />
       </Build>
       <Build near={[311, 552]} after={50} span={260}>
         <path className="ink" d={handCircle(286, 596, 26, 3)} />
@@ -42,7 +41,6 @@ function Connect() {
           <path className="ink" d={handCircle(318.5, 588, 24.5, 8)} />
         </g>
         <path className="ink" d={handCircle(349.5, 584, 26.5, 5)} />
-        <Hand x={278} y={656} lines={["Find patterns", "& insights"]} size={26} rot={-11} />
       </Build>
     </>
   );
@@ -53,7 +51,7 @@ function Reframe() {
     <>
       <Build near={[527, 578]} span={200}>
         <Dot x={527} y={578} r={3.6} />
-        <Hand x={534} y={564} lines={["Reframe"]} size={34} rot={-17} />
+        <Hand x={478} y={694} lines={["Reframe"]} size={28} rot={-9} />
       </Build>
       <Build near={[527, 578]} after={60} span={260}>
         <g className="float" style={vars({ "--t": "9s", "--d": "-3s", "--a": 3 })}>
@@ -65,7 +63,6 @@ function Reframe() {
           <path className="ink" d="M538 606L544 610M539.5 604L545.5 608.5" />
           <Scribble x={511} y={623} w={34} rows={4} gap={7} seed={14} />
         </g>
-        <Hand x={424} y={703} lines={["Turn insights", "into opportunities"]} size={26} rot={-10} />
       </Build>
     </>
   );

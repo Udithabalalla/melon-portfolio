@@ -3,6 +3,19 @@
 
 export type XY = readonly [x: number, y: number];
 
+/**
+ * Bends one stroke into another from its start to its end, the way one learns
+ * a movement: `t` runs from 0, as it was, to 1.
+ */
+export function bend(from: readonly XY[], to: readonly XY[], n = 520) {
+  const [a, b] = [resample(from, n), resample(to, n)];
+  return (t: number): XY[] =>
+    a.map(([x, y], i) => {
+      const own = ease(clamp(t * 1.7 - (0.7 * i) / n));
+      return [mix(x, b[i][0], own), mix(y, b[i][1], own)];
+    });
+}
+
 /** The knot the story sets out from. */
 export const KNOT = { x: 88, y: 412, size: 92 };
 

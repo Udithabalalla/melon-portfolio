@@ -15,11 +15,15 @@ export type Beat = {
   id: string;
   /** Other names that links may use for it. */
   also?: string[];
+  /** The line itself is speaking. It does so in the quiet between two scenes. */
+  voice?: boolean;
   x: number;
   y: number;
   w: number;
   /** The point on the line where this copy arrives. */
   near: Point;
+  /** How far before that point it already arrives, along the line. */
+  early?: number;
   /** How much further to scroll when a link jumps here, so it sits well in view. */
   settle?: number;
   /** The same, on small screens, when the drawing needs to rest elsewhere. */
@@ -47,6 +51,11 @@ export type Scene = {
    * scene enters.
    */
   thread: string;
+  /**
+   * A stiff stretch before it, which ends where `thread` starts, and the curve
+   * that the line can learn in its place.
+   */
+  before?: { stiff: string; soft: string };
   /** Thickness of the line here. It grows surer as the story goes on. */
   weight?: number;
   /**

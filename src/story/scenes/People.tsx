@@ -2,9 +2,10 @@
 // today. The line is the trail: each ledge it crosses holds one chapter.
 
 import type { CSSProperties } from "react";
-import { path, people, studies } from "../../data/journey";
+import { path, people, studies, voice } from "../../data/journey";
 import { Body, Eyebrow, Heading, placed } from "../copy";
 import type { Place, Scene } from "../types";
+import { Voice } from "../Voice";
 import { NoticeBoard } from "./parts/peopleBoard";
 import { Dialogue } from "./parts/peopleDialogue";
 import { Field } from "./parts/peopleField";
@@ -74,6 +75,7 @@ export const peopleScene: Scene = {
     "M1180 0C1180 60 1180 112 1180 168C1180 232 1126 262 1128 322C1130 376 1066 408 1012 452C950 502 912 560 912 632C912 716 966 768 1030 768C1132 768 1140 868 1050 890C920 922 800 964 752 1080C722 1156 690 1222 620 1222L580 1222C484 1222 476 1316 566 1338C690 1368 810 1410 860 1530C892 1608 930 1676 1000 1676L1040 1676C1138 1676 1146 1776 1056 1800C926 1834 806 1872 754 1986C722 2058 690 2118 620 2118L580 2118C484 2118 476 2212 566 2234C700 2266 800 2300 856 2400C906 2490 960 2550 1080 2550L1600 2550",
   Art,
   beats: [
+    { id: "voice-purpose", voice: true, x: 780, y: -120, w: 340, near: [1180, 0], early: 380, settle: 400, settleCompact: 320, content: <Voice lines={voice.purpose} /> },
     {
       id: "people",
       x: 270,

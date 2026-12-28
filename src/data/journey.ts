@@ -11,17 +11,37 @@ export const opening = {
   eyebrow: "AI Product Designer",
   title: ["Making *intelligence*", "feel *human.*"],
   body: "I turn complex AI capabilities into clear, thoughtful products that people can understand, trust, and use.",
-  from: ["From", "complexity"],
 };
 
-/** The button that lets visitors scribble on the opening screen, and what it says as they do. */
+/**
+ * What the line says. It is an AI that knows a lot and understands little, and
+ * it learns on the way. Lines in *asterisks* are written by hand: it starts to
+ * do that when it starts to listen.
+ */
+export const voice = {
+  name: "The line",
+  /** The first time, it says what it is. */
+  intro: "The line, an AI",
+  opening: ["I know everything.", "I understand no one."],
+  /** To a visitor who scribbles for it. */
+  reply: ["*Oh. I didn't*", "*know you could*", "*do that.*"],
+  listening: ["So I stopped answering", "*and started listening.*"],
+  mistakes: ["*I got it wrong a lot.*", "*People showed me where.*"],
+  less: ["*I learned to say less.*"],
+  purpose: ["*Then I learned*", "*who I was for.*"],
+  humble: ["*I know less*", "*than I thought.*", "*I understand more.*"],
+  /** Its last words, in the hand of the headline. */
+  question: ["So, what", "shall we make?"],
+};
+
+/** The line asks visitors to scribble something for it on the opening screen, and follows what they do. */
 export const scribble = {
-  idle: "go on, make a mess",
-  armed: "draw with your finger",
-  drawing: "messier…",
-  tame: "too tidy. try again",
-  unwinding: "untangling…",
-  done: "untangled. again?",
+  idle: "Draw me something human.",
+  armed: "Use your finger. Anywhere.",
+  drawing: "Go on…",
+  tame: "Too tidy. That's how I do it.",
+  unwinding: "Learning…",
+  done: "Show me another.",
 };
 
 export const ideas = {
@@ -105,7 +125,6 @@ export const ending = {
   label: contact.label,
   title: ["Let's design something", "*people love to use.*"],
   body: contact.body,
-  to: ["to", "clarity"],
   // Links without a real address yet stay hidden until content.ts has one.
   links: contact.socials.filter((s) => s.href !== "#"),
 };

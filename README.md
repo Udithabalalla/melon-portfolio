@@ -11,8 +11,9 @@ and a scene builds up around it at every stop.
 - **Lenis** — smooth scrolling
 - **Motion** (`motion/react`) and a WebGL particle field — `/classic` only,
   plus page transitions
-- Self-hosted fonts: Sacramento (opening headline), La Belle Aurore (handwritten
-  notes), Instrument Serif (headings), Inter (body), Space Grotesk (`/classic`)
+- Self-hosted fonts: Sacramento (opening headline and the line's last words), La
+  Belle Aurore (handwriting), Instrument Serif (headings), Inter (body), Space
+  Grotesk (what the line types, and `/classic`)
 
 ## Run it
 ```bash
@@ -23,8 +24,9 @@ npm run preview  # preview the build
 ```
 
 ## Home page: the line (`/`)
-One line runs from "complexity" to "clarity". The visitor only scrolls; the
-content decides which way the view travels.
+The line is an AI, and the story is what it learns from people. It sets out
+stiff and sure of itself, and ends by asking the visitor a question. The visitor
+only scrolls; the content decides which way the view travels.
 
 | Scene | Travels | What the line draws |
 |---|---|---|
@@ -35,12 +37,17 @@ content decides which way the view travels.
 | 04 People | down | a mountain path with a ledge per role, then studies |
 | Contact | sideways | two people talking, the tangle resolved |
 
-- **Messy to clear.** The line sets out as a knot of loose strokes. They braid
-  along it, join it one by one until the pencil in Design, and leave a single
+- **The line learns.** It comes in at right angles, like a signal, and softens
+  where it meets its first person. Between two scenes it says one short sentence:
+  typed at first, handwritten once it has learned to listen. Its name stands over
+  each one, because everything else on the page is said by the designer.
+- **Messy to clear.** From that first person on, loose strokes braid around the
+  line. They join it one by one until the pencil in Design, and leave a single
   line that grows bolder up to Contact.
-- **Scribble.** On the opening screen visitors can draw on the paper. What they
-  draw becomes the knot the story starts from, and a thread unwinds out of it
-  into the line. A mouse just draws; on a touch screen the button switches from
+- **Scribble.** On the opening screen the line asks visitors to draw something
+  human. What they draw becomes the knot the story starts from, a thread unwinds
+  out of it into a curve, and the stiff line learns to bend by copying that. A
+  mouse just draws; on a touch screen the button switches from
   scrolling to drawing; from the keyboard the button scribbles for them. The
   knot stays until the browser tab is closed.
 - **Cool to warm.** The accent colour tells how far the story has come: blue at
@@ -65,6 +72,8 @@ content decides which way the view travels.
 | To change | Edit |
 |---|---|
 | Words on the home page | [`src/data/journey.ts`](src/data/journey.ts); facts come from `content.ts` |
+| What the line says | `voice` in [`src/data/journey.ts`](src/data/journey.ts); \*asterisks\* around a line set it in handwriting |
+| The stiff start, and the curve it learns | [`src/story/scenes/parts/heroSignal.ts`](src/story/scenes/parts/heroSignal.ts) |
 | A scene's drawing, or where its copy sits | [`src/story/scenes/`](src/story/scenes) |
 | The order of scenes | [`src/pages/Line.tsx`](src/pages/Line.tsx) |
 | How fast scrolling draws (`PACE`) and the opening | [`src/story/engine.ts`](src/story/engine.ts) |
@@ -88,6 +97,10 @@ any font has loaded. If the name in `content.ts` changes, redraw it there too.
   passes that point. Inside, anything with the `ink` class draws as a stroke,
   `data-fade` fades in and `data-write` is written left to right.
 - `beats` are the pieces of copy; each arrives when the line passes its `near`.
+  With `voice: true` it is the line speaking: keep it to one sentence, in the
+  quiet between two scenes.
+- `before` is a stiff stretch ahead of `thread`, with the curve that can take its
+  place. Only the opening has one.
 - **Adding a case study:** add it to `projects` in `content.ts`, then give its
   slug a place in `PLACES` and a drawing in
   [`Interfaces.tsx`](src/story/scenes/Interfaces.tsx).

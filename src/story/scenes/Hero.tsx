@@ -1,18 +1,20 @@
-// The opening: the line leaves "complexity", finds a person, and their
-// thoughts stream away to the right, from loose windows to a horizon.
+// The opening: the line comes in stiff and sure of itself, finds a person, and
+// their thoughts stream away to the right, from loose windows to a horizon.
 
 import type { ComponentType, MouseEvent } from "react";
 import { site } from "../../data/content";
-import { opening } from "../../data/journey";
+import { opening, voice } from "../../data/journey";
 import { head } from "../art/head";
 import { useGoTo } from "../context";
 import { Arrow, Body, Eyebrow, Heading } from "../copy";
-import { Build, Dot, Drawing, Hand } from "../ink";
+import { Build, Dot, Drawing } from "../ink";
 import type { Point, Scene } from "../types";
+import { Voice } from "../Voice";
 import { KNOT } from "../untangle";
 import "./hero.css";
 import { City, CityArcs, Mountain, Ridge, Rise, Sun } from "./parts/heroHorizon";
 import { life } from "./parts/heroLife";
+import { SOFT, STIFF } from "./parts/heroSignal";
 import { Birds, Crescent, LooseHair, Sprig, Strands } from "./parts/heroMind";
 import { BrowserFrame, ChartCard, ImageFrame, LowerArc, Phone, Pie, SideArc, VioletFrame } from "./parts/heroWindows";
 
@@ -44,6 +46,11 @@ function Opening() {
           Get in touch <Arrow />
         </a>
       </p>
+      {/* By the knot, small, so that it does not compete with the headline. */}
+      <div data-aside className="voice-first" aria-live="polite">
+        <Voice className="voice-opening" name={voice.intro} lines={voice.opening} />
+        <Voice className="voice-reply" lines={voice.reply} />
+      </div>
     </>
   );
 }
@@ -102,9 +109,6 @@ function Complexity() {
       </g>
       <circle data-fade className="tint-violet pulse-ring" fillOpacity={0.3} cx={76} cy={405} r={15} />
       <Dot x={76} y={405} r={7} tone="violet" />
-      {/* A caption, so it does not compete with the headline. */}
-      <Hand x={14} y={508} lines={[opening.from.join(" ")]} size={20} rot={-5} />
-      <Dot x={249} y={599} />
     </>
   );
 }
@@ -165,8 +169,8 @@ function Art() {
 }
 
 const THREAD = [
-  // Out of complexity, and under the words.
-  "M-60 405L60 405C108 405 143 428 167 459S215 545 249 599C296 672 390 701 540 703C670 704.6 790 700 889 682.6",
+  // Up to here it was stiff (see heroSignal.ts). Meeting the person, it bends for the first time.
+  "M889 682.6",
   // Closing the chest, up the shoulder, and round the collar.
   "C926 676.4 962 668 974 640C982 619 979 592 974.6 568C971 547 961 530 951.4 519C945 511.6 938 507 935 501.6C931 495 920 494.6 918.6 498.6C917.6 502.4 926 502.8 933 503.6C950 505.4 963 498.6 977 493.4",
   // A small loop, then the ground the windows stand on.
@@ -184,22 +188,21 @@ export const hero: Scene = {
   width: 1600,
   height: 900,
   thread: THREAD,
+  before: { stiff: STIFF, soft: SOFT },
   weight: 1.3,
-  // A tangle at "complexity", looser under the words, and out of the way of the figure.
+  // With the person come the first doubts: loose strokes that try other ways.
   loose: [
-    [[-60, 405], 22],
-    [[60, 405], 30],
-    [[150, 440], 20],
-    [[249, 599], 13],
-    [[540, 703], 9],
-    [[830, 691], 5],
+    [[889, 682.6], 0],
     [[974, 600], 2.5],
-    [[977, 493], 4],
+    [[977, 493], 5],
     [[1122, 456], 9],
     [[1313, 374], 11],
     [[1393, 250], 10],
     [[1600, 118], 18],
   ],
   Art,
-  beats: [{ id: "hero", x: 313, y: 172, w: 470, near: [29, 405], content: <Opening /> }],
+  beats: [
+    { id: "hero", x: 313, y: 172, w: 470, near: [29, 405], content: <Opening /> },
+    { id: "voice-listening", voice: true, x: 1296, y: 520, w: 380, near: [1393, 250], settle: 330, settleCompact: 300, content: <Voice lines={voice.listening} /> },
+  ],
 };

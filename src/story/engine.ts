@@ -10,7 +10,8 @@ import type { Theme } from "../theme";
 import { colourAt, tones } from "./colours";
 import { buildPace, type Pace } from "./pace";
 import type { Strand } from "./strands";
-import { KNOT } from "./untangle";
+import { flatten } from "./path";
+import { bend, KNOT, type XY } from "./untangle";
 import { buildCamera, nearest, read, STEP, VIEW_H, type Camera, type World } from "./world";
 import type { SceneId } from "./types";
 
@@ -60,8 +61,10 @@ export type Engine = {
   bookmark: () => Bookmark;
   /** A point of the window, in the drawing's units. */
   toWorld: (clientX: number, clientY: number) => [number, number];
-  /** The line on the opening screen, from the knot to where it rests. */
-  opening: () => [number, number][];
+  /** The line on the opening screen as a hand would draw it, from the knot to where it rests. */
+  opening: () => XY[];
+  /** Bends the stiff start of the line into that curve: 0 is stiff, 1 has learned it. */
+  learn: (t: number) => void;
   /** Somewhere on the opening screen with room to draw. */
   room: () => { x: number; y: number; rx: number; ry: number };
   destroy: () => void;
@@ -70,7 +73,7 @@ export type Engine = {
 type Mark = { el: SVGElement; kind: "stroke" | "fade" | "write"; len: number; a: number; b: number; done: boolean };
 type Box = { x0: number; y0: number; x1: number; y1: number };
 type Build = { el: SVGGElement; scene: number; s0: number; s1: number; p: number; marks: Mark[]; done: boolean; box: Box; away: boolean };
-type BeatRef = { id: string; also: string[]; el: HTMLElement; s: number; settle: number; settleCompact: number; in: boolean; top: number; height: number; past: boolean };
+type BeatRef = { id: string; voice: boolean; also: string[]; el: HTMLElement; s: number; settle: number; settleCompact: number; in: boolean; left: number; top: number; height: number; past: boolean };
 
 /** The timeline's stops, in order. Contact shares the last one. */
 const CHAPTERS: SceneId[] = ["ideas", "design", "interfaces", "people"];
@@ -108,10 +111,33 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
   let artH = 900;
 
   // ── What there is to draw ──────────────────────────────────
-  const threads = world.scenes.map(({ scene, s0, s1 }) => {
-    const path = el.stage.querySelector<SVGPathElement>(`[data-thread="${scene.id}"]`)!;
-    return { path, len: path.getTotalLength(), s0, s1, state: 0 };
+  const threads = world.scenes.flatMap(({ scene, s0 }) => {
+    let from = s0;
+    return Array.from(el.stage.querySelectorAll<SVGPathElement>(`[data-thread="${scene.id}"]`), (path) => {
+      const len = path.getTotalLength();
+      return { path, len, s0: from, s1: (from += len), state: 0 };
+    });
   });
+
+  // The stiff start, and what it can learn. A visitor may have taught it earlier.
+  const first = world.scenes[0].scene.before;
+  const points = (d: string) => {
+    const line = flatten(d);
+    return line.x.map((x, i): XY => [x, line.y[i]]);
+  };
+  const soft = first && points(first.soft);
+  const lesson = first && bend(points(first.stiff), soft!);
+  function learn(t: number) {
+    if (!first || !lesson) return;
+    const th = threads[0];
+    const now = lesson(t);
+    th.path.setAttribute("d", t === 1 ? first.soft : t === 0 ? first.stiff : `M${now.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L")}`);
+    th.len = th.path.getTotalLength();
+    th.path.style.strokeDasharray = `${th.len} ${th.len + 10}`;
+    // The light and the pen follow the line, so they have to know where it is.
+    for (let i = Math.ceil(th.s0 / STEP); i * STEP < th.s1; i++) [world.xs[i], world.ys[i]] = now[Math.round(((i * STEP - th.s0) / (th.s1 - th.s0)) * (now.length - 1))];
+  }
+  learn("learned" in el.stage.dataset ? 1 : 0);
 
   const strandEls = el.stage.querySelectorAll<SVGPathElement>("[data-strand]");
   const loose = opts.strands.map((strand, i) => ({ ...strand, path: strandEls[i], len: strandEls[i].getTotalLength(), state: -1 }));
@@ -222,15 +248,18 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
     }
   }
 
-  const beats: BeatRef[] = world.scenes.flatMap(({ scene, oy }) =>
+  const beats: BeatRef[] = world.scenes.flatMap(({ scene, ox, oy }) =>
     scene.beats.map((b) => ({
       id: b.id,
+      voice: b.voice ?? false,
       also: b.also ?? [],
       el: el.copy.querySelector<HTMLElement>(`[data-beat="${b.id}"]`)!,
-      s: nearest(world, scene.id, b.near),
+      s: nearest(world, scene.id, b.near) - (b.early ?? 0),
       settle: b.settle ?? 220,
       settleCompact: b.settleCompact ?? b.settle ?? 220,
       in: false,
+      // What the line says is gone before the edge of the screen cuts into it.
+      left: b.voice ? ox + b.x : Infinity,
       // Copy in a scene that travels down leaves under the header.
       top: scene.axis === "y" ? oy + b.y : Infinity,
       height: 0,
@@ -253,6 +282,8 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
 
   function scrollToS(s: number, instant = false, onComplete?: () => void) {
     const y = pace.toScroll(s);
+    // Known at once, in case the window changes size before the next frame.
+    if (instant) aim = s;
     if (!lenis) {
       window.scrollTo(0, y);
       return onComplete?.();
@@ -288,13 +319,15 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
     vw = (w - artLeft) / k;
     el.stage.style.setProperty("--k", `${k}`);
     el.stage.style.setProperty("--art-top", `${artTop}px`);
+    // On the smallest phones the opening's copy reaches into the drawing: what follows it moves down.
+    el.stage.style.setProperty("--over", `${compact && !side ? Math.max(0, Math.round(bar + bottom(beats[0].el) + 8 - artTop)) : 0}px`);
     el.stage.style.setProperty("--pen-w", compact ? "1.45" : `${clamp(1.15 / k, 1, 1.5)}`);
     for (const b of beats) b.height = compact ? 0 : b.el.offsetHeight / k;
     cam = buildCamera(world, { vw, compact });
     pace = buildPace(world, cam, {
       rate: k * (side ? PACE.side : compact ? PACE.tall : PACE.wide),
       // One ordinary swipe should not carry the visitor past a piece of copy.
-      least: compact ? beats.map((b, i) => ({ from: b.s - 40, to: (beats[i + 1]?.s ?? world.total) - 40, px: Math.max(320, h * 0.55) })) : [],
+      least: compact ? beats.map((b, i) => ({ from: b.s - 40, to: (beats[i + 1]?.s ?? world.total) - 40, px: b.voice ? Math.max(250, h * 0.42) : Math.max(320, h * 0.55) })) : [],
     });
     // The large viewport, so the end stays in reach when a phone hides its address bar.
     el.spacer.style.height = `calc(100lvh + ${Math.ceil(pace.length)}px)`;
@@ -309,7 +342,7 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
     if (size !== `${el.stage.clientWidth} ${el.stage.clientHeight}`) measure();
   }
   const bottom = (beat: HTMLElement) => {
-    const last = beat.lastElementChild as HTMLElement | null;
+    const last = Array.from(beat.children).filter((n) => !n.hasAttribute("data-aside")).pop() as HTMLElement | undefined;
     return last ? last.offsetTop + last.offsetHeight : 0;
   };
 
@@ -399,7 +432,8 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
         continue;
       }
       th.path.style.visibility = "";
-      th.path.style.strokeDashoffset = state === 2 ? "0" : `${th.len - (front - th.s0)}`;
+      // By share, not by length: a part that has learned to bend is longer or shorter than it was.
+      th.path.style.strokeDashoffset = state === 2 ? "0" : `${th.len * (1 - (front - th.s0) / (th.s1 - th.s0))}`;
       th.state = state;
     }
 
@@ -440,7 +474,7 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
       if (reached !== b.in && (reached || rewinding)) b.el.classList.toggle("is-in", (b.in = reached));
       if (view >= b.s - 40) now = b.id;
       // On its way out under the header, copy fades before it is cut through.
-      const past = b.height > 0 && HEADER / k - (b.top - cy + VIEW_H / 2) > b.height * 0.55;
+      const past = b.height > 0 && (HEADER / k - (b.top - cy + VIEW_H / 2) > b.height * 0.55 || b.left - cx + vw / 2 < 34);
       if (past !== b.past) b.el.classList.toggle("is-past", (b.past = past));
     }
     if (now !== current) {
@@ -496,6 +530,8 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
     tint = `${theme} ${at}`;
     const colour = colourAt(at, theme);
     for (const [name, value] of Object.entries(tones(colour, theme))) for (const n of tinted) n.style.setProperty(name, value);
+    // Its tip is a pixel until it has met the person, and wears round from there.
+    el.pen.style.setProperty("--round", clamp((pen - threads[0].s1) / 1500).toFixed(2));
   }
 
   /**
@@ -686,10 +722,11 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
     bookmark: () => ({ at: seen, drawn: front, atStart: seen <= cam.start + 60 }),
     toWorld,
     opening: () => {
-      const from = Math.round(nearest(world, world.scenes[0].scene.id, [KNOT.x, KNOT.y]) / STEP);
-      const to = Math.round(cam.start / STEP);
-      return Array.from({ length: to - from + 1 }, (_, i) => [world.xs[from + i], world.ys[from + i]]);
+      const [from, to] = [Math.ceil(threads[0].s1 / STEP), Math.round(cam.start / STEP)];
+      const rest = Array.from({ length: to - from + 1 }, (_, i): XY => [world.xs[from + i], world.ys[from + i]]);
+      return [...(soft ?? []).filter(([x]) => x >= KNOT.x), ...rest];
     },
+    learn,
     room: () => {
       // Below his shoulder; on a tall screen, in front of him.
       const tall = compact && !artLeft;

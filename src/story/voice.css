@@ -1,0 +1,155 @@
+/* The line's own words, in the colour the line has at that point. */
+.voice {
+  color: rgb(var(--violet));
+}
+.voice-name {
+  margin-bottom: 0.7em;
+}
+.voice-type {
+  font-family: "Space Grotesk Variable", ui-monospace, monospace;
+  font-size: calc(var(--k) * 27px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: rgb(var(--accent));
+}
+.voice-hand {
+  font-family: "La Belle Aurore", cursive;
+  font-size: calc(var(--k) * 44px);
+  line-height: 1.12;
+}
+.voice .write > span {
+  white-space: nowrap;
+}
+/* Typed, one sign after the other. Handwriting flows (see .write in story.css). */
+.story-stage .voice-type > span {
+  transition-timing-function: steps(18);
+}
+
+/* On small screens it takes its turn in the panel, like the rest of the copy, close to the drawing. */
+.is-compact [data-voice].beat {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 22px;
+}
+.is-compact [data-voice] .voice-type {
+  font-size: clamp(1.25rem, 5.6vw, 2rem);
+}
+.is-compact [data-voice] .voice-hand {
+  font-size: clamp(1.75rem, 8vw, 2.9rem);
+}
+.is-side [data-voice].beat {
+  justify-content: center;
+  padding-bottom: 0;
+}
+.is-side [data-voice] .voice-type {
+  font-size: clamp(1rem, min(2.1vw, 4.4vh), 1.7rem);
+}
+.is-side [data-voice] .voice-hand {
+  font-size: clamp(1.4rem, min(3.2vw, 6.6vh), 2.6rem);
+}
+
+/* ── Its first words, by the knot ──────────────────────── */
+.voice-first {
+  position: absolute;
+  left: calc(var(--k) * -290px);
+  top: calc(var(--k) * 306px);
+  display: grid;
+}
+.voice-first > .voice {
+  grid-area: 1 / 1;
+  transition: opacity 0.4s ease, visibility 0s 0.4s;
+}
+.voice-first .voice-name {
+  margin-bottom: 0.55em;
+  font-size: max(10px, calc(var(--k) * 11px));
+}
+.voice-first .voice-type {
+  font-size: max(12.5px, calc(var(--k) * 15.5px));
+  line-height: 1.45;
+}
+.voice-first .voice-hand {
+  font-size: max(17px, calc(var(--k) * 25px));
+  color: rgb(var(--accent));
+}
+/* Until a visitor has taught it something, its answer to them stays unsaid. */
+.story-stage:not([data-learned]) .voice-reply,
+.story-stage[data-learned] .voice-opening {
+  opacity: 0;
+  visibility: hidden;
+}
+.story-stage[data-learned] .voice-reply {
+  transition-delay: 0.3s, 0.3s;
+}
+.story-stage:not([data-learned]) .voice-reply .write > span {
+  clip-path: inset(0 100% 0 0);
+}
+.is-compact .voice-first {
+  left: clamp(20px, 7.5vw, 60px);
+  top: calc(100% + var(--over) + 4px);
+}
+.is-compact .voice-first .voice-name {
+  margin-bottom: 0.3em;
+}
+/* Side by side, it stands on the line where that comes in. */
+.is-side .voice-first {
+  left: calc(100% + 24px);
+  top: auto;
+  bottom: 19.5%;
+}
+@media (max-height: 480px) {
+  .is-side .voice-first {
+    top: 6px;
+    bottom: auto;
+  }
+}
+
+/* ── Its last words, at the end of the line ────────────── */
+.voice-last {
+  position: absolute;
+  left: calc(var(--k) * 592px);
+  top: calc(var(--k) * -82px);
+  width: calc(var(--k) * 256px);
+  text-align: right;
+}
+.voice-last .voice-name {
+  justify-content: flex-end;
+}
+/* By now it writes like the headline. */
+.voice-last .voice-type {
+  font-family: "Sacramento", cursive;
+  font-size: calc(var(--k) * 50px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: rgb(var(--violet));
+}
+.story-stage .voice-last .voice-type > span {
+  transition-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+}
+.story-stage:not([data-at="end"]) .voice-last {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.story-stage:not([data-at="end"]) .voice-last .write > span {
+  clip-path: inset(0 100% 0 0);
+  transition-duration: 0s;
+  transition-delay: 0.4s;
+}
+.is-compact .voice-last {
+  left: clamp(20px, 7.5vw, 60px);
+  top: calc(100% + 6px);
+  width: auto;
+  text-align: left;
+}
+.is-compact .voice-last .voice-name {
+  display: none;
+}
+.is-compact .voice-last .voice-type {
+  font-size: clamp(1.6rem, 7vw, 2.4rem);
+}
+.is-side .voice-last {
+  left: calc(100% + 26px);
+  top: 8%;
+}

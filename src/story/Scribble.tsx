@@ -1,7 +1,8 @@
-// On the opening screen visitors can scribble on the paper. Their scribble
-// becomes the knot the story starts from, and a thread unwinds out of it into
-// the line. With a mouse they just draw; on a touch screen the button switches
-// from scrolling to drawing first; from the keyboard it scribbles for them.
+// On the opening screen the line asks visitors to draw something for it. Their
+// scribble becomes the knot the story starts from, a thread unwinds out of it
+// into a curve, and the stiff line learns to bend by copying that. With a mouse
+// they just draw; on a touch screen the button switches from scrolling to
+// drawing first; from the keyboard it scribbles for them.
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { scribble as words } from "../data/journey";
@@ -90,6 +91,8 @@ export function Scribble({ stage, paper, engine, at }: Props) {
     if (prefersReducedMotion) {
       settle(drawn);
       thread.setAttribute("d", "");
+      engine.current!.learn(1);
+      stage.current!.dataset.learned = "";
       return setState("done");
     }
 
@@ -100,14 +103,17 @@ export function Scribble({ stage, paper, engine, at }: Props) {
       thread.setAttribute("d", pen(unwind(t)));
     });
     if (!there) return;
-    // Then a light runs along it, on into the story.
-    const lit = await play(1100, alive, (t) => {
+    // Then a light runs along it, and the line bends to follow the light.
+    const taught = "learned" in stage.current!.dataset;
+    const lit = await play(taught ? 1100 : 1700, alive, (t) => {
       const [x, y] = route[Math.round((1 - (1 - t) ** 2) * (route.length - 1))];
       tip.setAttribute("transform", `translate(${x} ${y})`);
       tip.style.opacity = `${Math.sin(Math.PI * t)}`;
-      thread.style.opacity = `${1 - t}`;
+      thread.style.opacity = `${Math.min(1, 2.4 - 2.4 * t)}`;
+      if (!taught) engine.current!.learn(t);
     });
-    if (!lit) return;
+    stage.current!.dataset.learned = "";
+    if (!lit) return engine.current?.learn(1);
     thread.setAttribute("d", "");
     setState("done");
   }, [engine, paper, parts, settle, stage]);
@@ -142,6 +148,7 @@ export function Scribble({ stage, paper, engine, at }: Props) {
       parts().knot.setAttribute("d", pen(saved));
       settle(saved);
       stage.current!.dataset.scribbled = "";
+      stage.current!.dataset.learned = "";
       setState("done");
     } catch {
       /* storage unavailable, or not ours */

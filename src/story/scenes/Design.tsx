@@ -2,9 +2,10 @@
 // gives the idea a firmer shape, with the skills that belong to it.
 
 import type { CSSProperties } from "react";
-import { design, toolkit } from "../../data/journey";
+import { design, toolkit, voice } from "../../data/journey";
 import { Body, Eyebrow, Heading } from "../copy";
 import type { Place, Scene } from "../types";
+import { Voice } from "../Voice";
 import { PENCIL, thread } from "./parts/designLine";
 import { Sketch } from "./parts/designSketch";
 import { Structure } from "./parts/designStructure";
@@ -67,6 +68,7 @@ export const designScene: Scene = {
   ],
   Art,
   beats: [
+    { id: "voice-mistakes", voice: true, x: 690, y: -86, w: 440, near: [1180, 0], early: 240, settle: 260, settleCompact: 160, content: <Voice lines={voice.mistakes} /> },
     {
       id: "design",
       x: 250,

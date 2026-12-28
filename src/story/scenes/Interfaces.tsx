@@ -4,9 +4,10 @@
 
 import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
-import { interfaces, quickStops, work } from "../../data/journey";
+import { interfaces, quickStops, voice, work } from "../../data/journey";
 import { Arrow, Body, Eyebrow, Heading, placed } from "../copy";
 import type { Place, Scene } from "../types";
+import { Voice } from "../Voice";
 import { OperationsConsole } from "./parts/interfacesConsole";
 import { Exhibit, flow, type Knot, smaller } from "./parts/interfacesKit";
 import { Lumora } from "./parts/interfacesLumora";
@@ -153,6 +154,7 @@ export const interfacesScene: Scene = {
   weight: 1.7,
   Art,
   beats: [
+    { id: "voice-less", voice: true, x: -190, y: 612, w: 400, near: [0, 450], early: 300, settle: 330, settleCompact: 260, content: <Voice lines={voice.less} /> },
     {
       id: "interfaces",
       x: 180,

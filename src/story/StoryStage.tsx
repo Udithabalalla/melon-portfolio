@@ -1,4 +1,4 @@
-// The home page: one hand-drawn line, followed from "complexity" to "clarity".
+// The home page: one hand-drawn line, followed from its first words to its last.
 // Scrolling moves the camera along it, sideways through some scenes and down
 // through others, and the drawing builds up around it.
 
@@ -15,7 +15,7 @@ import { endLoading } from "./loading";
 import type { Scene, SceneId } from "./types";
 import { buildStrands } from "./strands";
 import { useRewind } from "./useRewind";
-import { buildWorld, type World } from "./world";
+import { buildWorld, partsOf, type World } from "./world";
 import "./story.css";
 
 const SAVED = "ub-line-at";
@@ -138,7 +138,7 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
   // While the menu covers the story, the story waits, and Tab stays in the menu.
   useEffect(() => {
     engine.current?.hold(menuOpen);
-    stage.current?.querySelectorAll<HTMLElement>("main, .story-bar").forEach((n) => (n.inert = menuOpen));
+    stage.current?.querySelectorAll<HTMLElement>("main, .story-bar, .scribble-button").forEach((n) => (n.inert = menuOpen));
     if (!menuOpen) return;
     // A wider window has no use for the menu.
     const close = () => stage.current?.classList.contains("is-compact") || setMenuOpen(false);
@@ -159,7 +159,9 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
                     <stop offset="0" style={{ stopColor: "rgb(var(--from))" }} />
                     <stop offset="1" style={{ stopColor: "rgb(var(--to))" }} />
                   </linearGradient>
-                  <path data-thread={scene.id} d={scene.thread} className="thread thread-main" style={{ "--w": scene.weight, stroke: `url(#warming-${scene.id})` } as CSSProperties} />
+                  {partsOf(scene).map((d, n) => (
+                    <path key={`line-${n}`} data-thread={scene.id} d={d} className="thread thread-main" style={{ "--w": scene.weight, stroke: `url(#warming-${scene.id})` } as CSSProperties} />
+                  ))}
                 </svg>
               ))}
               <div className="pulse" />
@@ -185,7 +187,7 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
             {world.scenes.map(({ scene, ox, oy }) => (
               <section key={scene.id} data-scene={scene.id} aria-label={scene.id} className="scene-copy" style={place(ox, oy)}>
                 {scene.beats.map((b) => (
-                  <div key={b.id} data-beat={b.id} tabIndex={-1} className="beat" style={{ "--x": b.x, "--y": b.y, "--bw": b.w } as CSSProperties}>
+                  <div key={b.id} data-beat={b.id} data-voice={b.voice || undefined} tabIndex={-1} className="beat" style={{ "--x": b.x, "--y": b.y, "--bw": b.w } as CSSProperties}>
                     {b.content}
                   </div>
                 ))}

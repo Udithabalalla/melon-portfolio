@@ -126,9 +126,11 @@
   gap: 0.5em;
   min-height: 44px;
   padding: 0 0.6em;
-  font-family: "La Belle Aurore", cursive;
-  font-size: max(19px, calc(var(--k) * 24px));
-  color: rgb(var(--body));
+  /* The line asks, so it is set in the line's voice (see voice.css). */
+  font-family: "Space Grotesk Variable", ui-monospace, monospace;
+  font-size: max(13px, calc(var(--k) * 16px));
+  font-weight: 500;
+  color: rgb(var(--accent));
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.4s ease, color 0.3s ease, visibility 0s 0.4s;
@@ -142,9 +144,14 @@
 [data-at="start"][data-scribbled]:has([data-beat="hero"].is-in) .scribble-button {
   transition-delay: 0s;
 }
+[data-learned] .scribble-button {
+  font-family: "La Belle Aurore", cursive;
+  font-size: max(18px, calc(var(--k) * 24px));
+  font-weight: 400;
+}
 .scribble-button svg {
-  width: 0.95em;
-  height: 0.95em;
+  width: 1.15em;
+  height: 1.15em;
   color: rgb(var(--violet));
 }
 @media (hover: hover) {
@@ -152,20 +159,48 @@
     color: rgb(var(--fg));
   }
 }
+/* First it says who it is (see .voice-first), then it asks. */
 .is-compact .scribble-button {
-  left: calc(var(--art-left) + clamp(10px, 6vw, 52px));
-  top: calc(var(--art-top) + 2px);
-  font-size: 20px;
+  left: calc(var(--art-left) + clamp(20px, 7.5vw, 60px) - 0.2em);
+  top: calc(var(--art-top) + var(--over) + 58px);
+  max-width: 10.4rem;
+  padding: 0 0.2em;
+  line-height: 1.3;
+  text-align: left;
+  text-wrap: balance;
+}
+.is-compact .scribble-button svg {
+  flex: none;
+}
+.is-compact[data-learned] .scribble-button {
+  font-size: 16px;
+}
+/* Its answer takes a line more than its first words. */
+.is-compact[data-learned]:not(.is-side) .scribble-button {
+  top: calc(var(--art-top) + var(--over) + 78px);
+}
+@media (max-width: 350px) {
+  .is-compact:not([data-learned]) .scribble-button {
+    font-size: 11.5px;
+  }
+  .is-compact[data-learned] .scribble-button {
+    font-size: 14px;
+  }
 }
 .is-side .scribble-button {
+  left: calc(var(--art-left) + 20px);
   top: auto;
-  bottom: calc(var(--bar) + 12px);
+  bottom: calc(var(--bar) + 8px);
+  max-width: none;
 }
 @media (max-height: 480px) {
   .is-side .scribble-button {
-    top: calc(var(--bar) - 4px);
+    top: calc(var(--bar) + 58px);
     bottom: auto;
-    font-size: 18px;
+    max-width: 10.4rem;
+  }
+  .is-side[data-learned] .scribble-button {
+    top: calc(var(--bar) + 78px);
   }
 }
 /* The smaller the drawing, the broader the pen, so a finger can see its line. */

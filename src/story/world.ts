@@ -28,6 +28,9 @@ export type World = {
   sceneAt: Uint8Array;
 };
 
+/** The scene's line from end to end, in the parts it is drawn in. */
+export const partsOf = (scene: Scene) => (scene.before ? [scene.before.stiff, scene.thread] : [scene.thread]);
+
 const built = new WeakMap<Scene[], World>();
 
 /** The same scenes always make the same world, so coming back to the page costs nothing. */
@@ -46,9 +49,10 @@ export function buildWorld(scenes: Scene[]): World {
   let end = { x: 0, y: 0 };
 
   scenes.forEach((scene, i) => {
-    path.setAttribute("d", scene.thread);
+    const d = partsOf(scene).join("");
+    path.setAttribute("d", d);
     const len = path.getTotalLength();
-    const line = flatten(scene.thread);
+    const line = flatten(d);
     const ox = i === 0 ? 0 : end.x - line.x[0];
     const oy = i === 0 ? 0 : end.y - line.y[0];
     placed.push({ scene, ox, oy, s0: s, s1: s + len });
@@ -125,7 +129,7 @@ export function buildCamera(world: World, { vw, compact }: View): Camera {
   const start = opensOnHero ? Math.max(0, world.xs.findIndex((x) => x >= openX)) * STEP : 0;
 
   const rest = compact ? 0.62 : 0.72;
-  const open = !opensOnHero ? rest : compact ? 0.56 : 0.86;
+  const open = !opensOnHero ? rest : compact ? 0.64 : 0.86;
   const lead = (s: number) => {
     const t = Math.max(0, Math.min(1, (s - start) / 900));
     return open + (rest - open) * t * t * (3 - 2 * t) - 0.5;

@@ -196,6 +196,7 @@
   animation: pen-glow 2.8s ease-in-out infinite alternate;
 }
 .pen::after {
+  border-radius: calc(var(--round, 1) * 50%);
   width: 13px;
   height: 13px;
   background: rgb(var(--violet));
@@ -378,7 +379,7 @@
 }
 .story-header {
   top: 0;
-  z-index: 11; /* its menu covers the bar */
+  z-index: 12; /* its menu covers the bar and the line's request */
   height: 88px;
   gap: 2.5rem;
   background: linear-gradient(rgb(var(--bg)) 72%, rgb(var(--bg) / 0));

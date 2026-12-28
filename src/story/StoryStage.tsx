@@ -8,6 +8,7 @@ import { site } from "../data/content";
 import { prefersReducedMotion } from "../lib/motion";
 import { StoryBar, StoryHeader } from "./Chrome";
 import { createEngine, type Bookmark, type Engine, type Place } from "./engine";
+import { sceneColours } from "./colours";
 import { StoryContext } from "./context";
 import { Scribble } from "./Scribble";
 import { endLoading } from "./loading";
@@ -63,6 +64,7 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
 
   const world = useMemo<World>(() => buildWorld(scenes), [scenes]);
   const strands = useMemo(() => buildStrands(world), [world]);
+  const colours = useMemo(() => sceneColours(scenes.map((s) => s.id)), [scenes]);
 
   useEffect(() => {
     document.title = `${site.name} — ${site.role}`;
@@ -153,7 +155,11 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
               {world.scenes.map(({ scene, ox, oy }, i) => (
                 <svg key={scene.id} data-scene={scene.id} className="scene-art" viewBox={`0 0 ${scene.width} ${scene.height}`} style={place(ox, oy, scene.width, scene.height)}>
                   {strands.map((s, n) => s.scene === i && <path key={n} data-strand d={s.d} className="thread" strokeOpacity={s.o} style={{ "--w": s.w } as CSSProperties} />)}
-                  <path data-thread={scene.id} d={scene.thread} className="thread" style={{ "--w": scene.weight } as CSSProperties} />
+                  <linearGradient id={`warming-${scene.id}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={scene.axis === "x" ? scene.width : 0} y2={scene.axis === "y" ? scene.height : 0}>
+                    <stop offset="0" style={{ stopColor: "rgb(var(--from))" }} />
+                    <stop offset="1" style={{ stopColor: "rgb(var(--to))" }} />
+                  </linearGradient>
+                  <path data-thread={scene.id} d={scene.thread} className="thread thread-main" style={{ "--w": scene.weight, stroke: `url(#warming-${scene.id})` } as CSSProperties} />
                 </svg>
               ))}
               <div className="pulse" />
@@ -193,6 +199,7 @@ export function StoryStage({ scenes }: { scenes: Scene[] }) {
 
   return (
     <StoryContext.Provider value={goTo}>
+      <style>{colours}</style>
       <div ref={stage} className="story-stage" data-at={at}>
         <StoryHeader chapter={chapter} beat={beat} landing={at === "start"} rewind={rewind} onRewind={toggleRewind} open={menuOpen} onOpen={setMenuOpen} onGo={goTo} />
         {story}

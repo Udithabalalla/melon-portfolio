@@ -2,14 +2,14 @@
 //  The words along the line on the home page, scene by scene.
 //  Facts come from content.ts; this file decides how they are told.
 //
-//  Wrap words in *asterisks* in a title to set them in violet.
+//  Wrap words in *asterisks* in a title to set them in the accent colour.
 // ─────────────────────────────────────────────────────────────
 
 import { about, contact, education, experience, projects, skills } from "./content";
 
 export const opening = {
   eyebrow: "AI Product Designer",
-  title: ["Making intelligence", "feel *human.*"],
+  title: ["Making *intelligence*", "feel *human.*"],
   body: "I turn complex AI capabilities into clear, thoughtful products that people can understand, trust, and use.",
   from: ["From", "complexity"],
 };

@@ -43,6 +43,9 @@ content decides which way the view travels.
   into the line. A mouse just draws; on a touch screen the button switches from
   scrolling to drawing; from the keyboard the button scribbles for them. The
   knot stays until the browser tab is closed.
+- **Cool to warm.** The accent colour tells how far the story has come: blue at
+  the start (intelligence), coral at the end (human). The line, each scene's
+  washes, the timeline and the menu all take the colour of that point.
 - **Loading.** A line arrives tangled and leaves straight while the name is
   inked in, then the name glides to its place in the opening. It plays on every
   full load of the home page; scrolling, a tap or a key hurries it.
@@ -68,6 +71,7 @@ content decides which way the view travels.
 | How the camera follows the line | [`src/story/world.ts`](src/story/world.ts) |
 | How far the loose strokes stray (`loose`) and how bold the line is (`weight`) | each scene; drawn by [`src/story/strands.ts`](src/story/strands.ts) |
 | The scribble | [`src/story/Scribble.tsx`](src/story/Scribble.tsx); the unwinding is in [`untangle.ts`](src/story/untangle.ts), its words in `journey.ts` |
+| The colours along the way | [`src/story/colours.ts`](src/story/colours.ts); the loading screen's own are in `index.html` |
 | How much scrolling each stretch takes | [`src/story/pace.ts`](src/story/pace.ts) |
 | The loading screen | [`index.html`](index.html) draws it, [`src/story/loading.ts`](src/story/loading.ts) ends it |
 | Pens, paper, handwriting, washes | [`src/story/ink.tsx`](src/story/ink.tsx), [`story.css`](src/story/story.css) |
@@ -205,7 +209,7 @@ and the page ends with the next project.
   | `body` | paragraphs | `#504E57` | `#C7C3D0` |
   | `muted` | labels, metadata | `#6A6872` | `#9D99A9` |
   | `accent` | violet for small text and focus | `#6B50D0` | `#B4A5FA` |
-  | `--violet` | violet for drawing and large type | `#8F78EE` | `#A38FF7` |
+  | `--violet` | violet for drawing and large type (the home page sets its own, see `colours.ts`) | `#8F78EE` | `#A38FF7` |
   | `--wash`, `--shade` | watercolour, pencil shading | `#E2DBFA`, `#96939E` | `#362F58`, `#625E72` |
   | `--ink-line`, `--ink-solid` | strokes, solid areas such as hair | `#16151A` | `#E2DFE8`, `#423D58` |
 

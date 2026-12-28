@@ -6,6 +6,8 @@
 // told when the chapter changes.
 
 import Lenis from "lenis";
+import type { Theme } from "../theme";
+import { colourAt, tones } from "./colours";
 import { buildPace, type Pace } from "./pace";
 import type { Strand } from "./strands";
 import { KNOT } from "./untangle";
@@ -329,6 +331,9 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
   let place: Place = "start";
   let current = "";
   let pulse = 0;
+  // What takes the colour of the point the visitor has reached: small pieces only, for the drawing is too large to recolour as it moves.
+  const tinted = [el.pen, ...el.pulses, el.timeline, ...el.stage.querySelectorAll<HTMLElement>(".story-header, .scribble-button")];
+  let tint = "";
 
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
@@ -447,6 +452,7 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
     // The glowing tip, and light running along what is already drawn.
     const px = (s: number) => `translate3d(${(read(world.xs, s) * k).toFixed(1)}px,${(read(world.ys, s) * k).toFixed(1)}px,0)`;
     el.pen.style.transform = px(pen);
+    warm();
     if (!reduced) {
       pulse = (pulse + dt / 5.5) % 1;
       el.pulses.forEach((p, i) => {
@@ -477,6 +483,19 @@ export function createEngine(el: EngineElements, opts: EngineOptions): Engine {
       place = here;
       opts.onPlace(here);
     }
+  }
+
+  /** Gives the pen and the controls the colour of the line at its tip. */
+  function warm() {
+    const i = world.scenes.findIndex((p) => pen < p.s1);
+    const p = world.scenes[i];
+    const theme = (document.documentElement.dataset.theme ?? "light") as Theme;
+    // In small steps the eye does not see, so that most frames change nothing.
+    const at = Math.round((p ? i + clamp((pen - p.s0) / (p.s1 - p.s0)) : world.scenes.length) * 24) / 24;
+    if (tint === `${theme} ${at}`) return;
+    tint = `${theme} ${at}`;
+    const colour = colourAt(at, theme);
+    for (const [name, value] of Object.entries(tones(colour, theme))) for (const n of tinted) n.style.setProperty(name, value);
   }
 
   /**

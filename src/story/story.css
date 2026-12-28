@@ -593,10 +593,12 @@
   border-width: 1px 1px 0 0;
   transform: rotate(45deg);
 }
+/* It holds the colours of the whole way, and shows them as far as the visitor has come. */
 .timeline-drawn {
-  background: rgb(var(--fg));
-  transform-origin: left;
-  transform: scaleX(var(--at));
+  height: 2px;
+  margin-top: -0.5px;
+  background: linear-gradient(90deg, var(--way));
+  clip-path: inset(0 calc(100% - var(--at) * 100%) 0 0);
 }
 .timeline-dot {
   position: absolute;

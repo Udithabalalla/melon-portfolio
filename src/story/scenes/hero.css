@@ -172,3 +172,11 @@
 .scribble-paper {
   --fine: clamp(1, calc(0.55 / var(--k)), 1.7);
 }
+
+/* The headline names both ends of the way: cool intelligence, warm human. */
+.hero-title .write:first-child em {
+  color: rgb(var(--cool));
+}
+.hero-title .write:last-child em {
+  color: rgb(var(--warm));
+}

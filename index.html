@@ -42,12 +42,12 @@
       #loading {
         --paper: #faf9f5;
         --ink: #121116;
-        --violet: #8f78ee;
+        --accent: #3f66f0;
       }
       [data-theme="dark"] #loading {
         --paper: #15141b;
         --ink: #f2f0ea;
-        --violet: #a38ff7;
+        --accent: #7b97ff;
       }
       #loading:not([hidden]) {
         position: fixed;
@@ -82,7 +82,7 @@
         stroke-dasharray: 1 1;
       }
       .loading-line circle {
-        fill: var(--violet);
+        fill: var(--accent);
       }
       .loading-line .loading-glow {
         opacity: 0.2;

@@ -108,7 +108,8 @@ page (see "How a scene works").
 ### Project images
 Set `coverImage` on a project (a path under `public/`) to replace its
 placeholder, and `image` / `imageAlt` on any of its `sections` to illustrate
-the case study. See the dispatcher console project for an example.
+the case study. For confidential work, set `confidential: true`, use neutral names, and
+never add real screens: the case study then says that details were changed or left out.
 
 ## The long-form page (`/classic`)
 Navbar (with theme toggle) · Hero (interactive particle field) · About (marquee + stats) · Skills · Experience & Education · Selected Work · Contact · Footer

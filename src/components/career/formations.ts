@@ -272,7 +272,7 @@ function network(): Formation {
 function plan(): Formation {
   const lengths = [6, 9, 12, 10, 14, 13];
   const starts = [0, 1, 2, 0, 3, 1];
-  const highlight = 2; // the service project
+  const highlight = 2; // the bundle
   const positions: Vec3[] = [];
   const scales: Vec3[] = [];
   const accent: boolean[] = [];
@@ -296,7 +296,7 @@ function plan(): Formation {
   });
 }
 
-// ── 6 · AI Product: a dispatcher's map, with three urgent signals ──
+// ── 6 · AI Product: an operations map, with three urgent signals ──
 function map(): Formation {
   const positions: Vec3[] = [];
   const scales: Vec3[] = [];

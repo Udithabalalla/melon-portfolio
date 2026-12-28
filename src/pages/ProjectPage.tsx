@@ -177,6 +177,7 @@ function Cover({ project, number }: { project: Project; number: number }) {
         <span>{project.cover.text}</span>
         <span>{project.year}</span>
       </figcaption>
+      {project.confidential && <p className="case-confidential">Names, screens and details are changed or left out to protect confidential work. The drawings are illustrations, not the product.</p>}
     </motion.figure>
   );
 }

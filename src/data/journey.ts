@@ -75,8 +75,8 @@ const all = projects.map((p) => ({
   name: p.cover.text,
   // One supporting line: the full title, or the summary when the title says no more than the name.
   line: p.title === p.cover.text ? p.description.split(". ")[0].replace(/\.?$/, ".") : p.title,
-  category: p.category,
-  year: p.year,
+  // Confidential work says so in its case study; here it only leaves the year out.
+  label: p.confidential ? p.category : `${p.category} · ${p.year}`,
 }));
 
 export const work = all.filter((p) => !QUICK.includes(p.slug));

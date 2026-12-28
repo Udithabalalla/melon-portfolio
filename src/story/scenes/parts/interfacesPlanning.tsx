@@ -1,4 +1,4 @@
-// Workforce Planning: the line becomes the emotional curve of a planner's
+// Planning Research: the line becomes the emotional curve of a planner's
 // journey, from the year's plan down to a single day.
 
 import { Build, Dot, Hand, handCircle, handLine, Scribble, Sheet } from "../../ink";
@@ -116,7 +116,7 @@ function ShiftCalendar() {
   );
 }
 
-export function WorkforcePlanning() {
+export function PlanningResearch() {
   return (
     <>
       <Build near={[2060, 618]} span={360}>

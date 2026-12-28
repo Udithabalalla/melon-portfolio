@@ -118,8 +118,8 @@ export const experience: ExperienceEntry[] = [
     org: "IFS R&D International (Pvt) Ltd",
     period: "2026 – Present",
     bullets: [
-      "Design AI-driven product experiences for enterprise field-service and asset-management platforms",
-      "Lead UX research synthesis — turning customer workshops into proto personas and journey maps",
+      "Design AI-driven product experiences for enterprise software",
+      "Lead UX research and turn it into directions a product team can act on",
       "Integrate generative AI and LLM capabilities into product workflows",
       "Prototype and validate concepts in Figma with product and engineering teams",
     ],
@@ -129,7 +129,7 @@ export const experience: ExperienceEntry[] = [
     org: "IFS R&D International (Pvt) Ltd",
     period: "2025 – 2026",
     bullets: [
-      "Supported research and design across enterprise asset and service management domains",
+      "Supported research and design across enterprise products",
       "Produced wireframes, prototypes, and journey maps from requirements and workshops",
       "Contributed to the design system and accessibility improvements",
     ],
@@ -214,6 +214,8 @@ export type ProjectSection = {
 
 export type Project = {
   slug: string;
+  /** Work that is not public: the case study says that names and details were changed or left out. */
+  confidential?: boolean;
   title: string;
   category: string;
   year: string;
@@ -238,184 +240,149 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    slug: "dispatcher-console-settings-and-map",
-    title: "Designing the Control Layer of a Next-Gen Dispatcher Console",
-    category: "Product Design · Discovery to Build",
-    year: "2026",
+    slug: "operations-console",
+    confidential: true,
+    title: "Calm Control for a Live Operations Console",
+    category: "Product Design · Discovery to Prototype",
+    year: "Confidential",
     description:
-      "Led discovery and design for the settings, filtering, and map experiences of a new dispatcher console for utility field-service operations. I took the work from framing workshops through to hi-fi designs and a coded prototype.",
-    role: "Product Designer — Discovery Lead, Settings & Map",
-    tools: ["Figma", "FigJam", "Workshop Facilitation", "Design System", "React (AI-assisted)", "Claude Code", "Playwright MCP"],
-    cover: { from: "#0f2a44", to: "#2fb5a3", text: "Dispatcher Console" },
-    coverImage: "/work/dispatcher-console/console-orders.png",
-    tags: ["PRODUCT DESIGN", "DISCOVERY", "ENTERPRISE UX", "MAP UX", "DESIGN SYSTEMS", "AI PROTOTYPING"],
-    client: "Enterprise field-service software (utilities: electric, gas & water)",
-    timeline: "2026 · Discovery → Design → Prototype",
+      "Led discovery and design for the settings, filters and map of a live operations console. I took the work from a framing workshop to detailed designs and a coded prototype.",
+    role: "Product Designer, Discovery Lead",
+    tools: ["Figma", "FigJam", "Workshop Facilitation", "React (AI-assisted)", "Claude Code", "Playwright MCP"],
+    cover: { from: "#0f2a44", to: "#2fb5a3", text: "Operations Console" },
+    tags: ["PRODUCT DESIGN", "DISCOVERY", "MAP UX", "AI PROTOTYPING"],
+    client: "Confidential",
+    timeline: "Discovery → Design → Prototype",
     overview:
-      "Dispatchers in utility control centres coordinate thousands of work orders, workers, and vehicles across large regions, often during storms and emergencies. Our team was designing a new dispatcher console from the ground up. I owned two areas that shape how dispatchers see their world: the settings and filtering layer, which decides what each person sees, and the map, where most dispatch decisions are made spatially.",
+      "An operations console is where a team watches live work and decides what happens next. When things go wrong it has to stay readable, even while everything changes at once. I owned two parts that shape what each person sees: the settings and filters, and the map.",
     challenge:
-      "Dispatchers need very flexible views: different regions, order types, columns, sorts, and saved setups for different shifts. But every work type can carry hundreds of fields, and unrestricted filtering on large datasets can produce slow, expensive queries that hurt the whole system. On the map, hundreds of orders, workers, vehicles, and landmarks compete for attention, and an urgent job must never get lost among routine ones. The challenge was to give power users full control without overwhelming everyday dispatchers or compromising performance.",
+      "People who run live operations want very flexible views, and no two of them want the same one. But every extra option adds weight: more to learn, more to load, and more ways to miss what matters. The challenge was to give experienced users real control without overwhelming everyone else.",
     approach:
-      "I ran a structured discovery process before designing anything. I wrote a pre-read so stakeholders arrived with shared vocabulary and context, then facilitated a cross-functional framing workshop with product management, engineering, service design, and UX. We sorted what we knew to be true, what we were assuming, and what the open challenges were, then turned them into prioritised 'How Might We' questions. Those findings shaped a drawer-based settings model and a new map visual language. I designed both in Figma, iterated through feedback with product and engineering leads, then built the settings and filtering flows into a working coded prototype using AI-assisted development.",
+      "I started with discovery, not screens. I wrote a short pre-read so everyone arrived with the same vocabulary, then ran a framing workshop with product, engineering and design. We separated what we knew from what we assumed, and turned the open points into 'How might we' questions. From there I designed in Figma, refined the work through regular feedback, and built the main flows as a working prototype with AI-assisted development.",
     results:
-      "The team agreed on a clear settings model: contextual per-panel settings, clearly separated filter scopes, and a lean MVP with complex saved views deferred until real usage could justify them. The filtering drawer and the columns-and-sorting modal were designed, merged into the shared design branch, and implemented as a working prototype for engineering review. On the map, a redesigned cluster and icon system was well received by the engineering lead. The team also gained a documented map behaviour baseline for the next round of ideation.",
+      "The team left with a shared language, a clear first scope and a prototype people could click through. Discussions moved from opinions about screens to decisions about behaviour.",
     sections: [
       {
-        heading: "PHASE 1 — SETTING THE STAGE WITH A PRE-READ",
-        body: "Settings is a topic where everyone has a different mental model. Before the workshop I wrote a short pre-read that defined what we meant by panel settings, explained why the area mattered, mapped the configuration landscape neutrally, and listed what the workshop would and would not decide. It was deliberately non-prescriptive, so the workshop stayed a place to frame the problem together rather than react to a solution.",
-        // IMAGE: 2–3 slides from the pre-read deck (definitions slide + "what this workshop will decide" slide).
+        heading: "A PRE-READ BEFORE THE WORKSHOP",
+        body: "Settings is a topic where everyone has a different mental model. The pre-read defined the terms, explained why the area mattered, and listed what the workshop would and would not decide. It proposed no solutions, so the session stayed a place to frame the problem together.",
       },
       {
-        heading: "PHASE 2 — FACILITATING THE FRAMING WORKSHOP",
-        body: "I facilitated a cross-functional session with product, engineering, service design, and UX. Participants added sticky notes for known truths about the product vision, then assumptions and challenges, and finally turned them into How Might We questions and voted on them. The top-voted question was how we might offer flexible filtering while setting limits that protect system performance.",
-        image: "/work/dispatcher-console/framing-workshop.png",
-        imageAlt: "FigJam framing workshop board with product-vision, assumptions, and prioritised How Might We clusters.",
+        heading: "FRAMING THE PROBLEM TOGETHER",
+        body: "I facilitated a cross-functional session. People wrote down what they knew to be true, then what they were assuming, and finally the questions worth answering. Voting on those questions gave us a starting point that everyone had chosen.",
       },
       {
-        heading: "KEY DISCOVERY FINDINGS",
-        body: "Five findings shaped the design. (1) Filtering flexibility and performance pull against each other: dispatchers rely heavily on advanced field queries, but unrestricted queries over millions of orders can time out, so the interface needs guardrails and should show when a filter is likely to be expensive. (2) Filter scope is confusing: global, basic, advanced, and saved filters and workspaces each work at a different level, and users need to tell them apart at a glance. (3) Column relabelling only changes the display, so users need to see clearly what they can edit and save and what is fixed by admins. (4) Deep multi-level sorting adds complexity without much value, so we capped it at three levels. (5) Named saved views are powerful but unproven, so we deferred them from the MVP and planned to validate them with customers rather than build on assumption.",
-        // IMAGE: A clean findings card grid (5 cards: icon + one-line insight) — redraw in your own style rather than screenshotting the board.
+        heading: "SETTINGS THAT STAY OUT OF THE WAY",
+        body: "Instead of one large settings dialog, I split the choices into small surfaces that sit next to the thing they change. Nothing applies until the user says so, which means they can experiment safely while live work carries on.",
       },
       {
-        heading: "DESIGNING THE SETTINGS MODEL",
-        body: "I split settings into focused, contextual surfaces instead of one large dialog. A filtering drawer sits next to the data so dispatchers can refine work without losing their place. A columns-and-sorting modal lets them pick, reorder, and relabel columns and set up to three sort levels. Changes only apply when the user clicks Apply, so dispatchers can experiment safely without the live grid moving under them. Everything is limited to fields that admins have configured, which keeps the console flexible but controlled. Options and View drawers follow the same pattern to complete the system.",
-        image: "/work/dispatcher-console/settings-designs.png",
-        imageAlt: "Hi-fi Figma screens of the settings and configuration surfaces: columns & sort, filter query, and saved views.",
+        heading: "A MAP THAT READS AT A GLANCE",
+        body: "On a busy map, everything competes for attention. I gave each kind of object its own shape, grouped nearby items, and kept strong colour for what is urgent. When the team worried that one of the signals could mislead, we agreed to test it on a crowded map instead of defending it.",
       },
       {
-        heading: "FROM FIGMA TO A WORKING PROTOTYPE",
-        body: "Instead of handing over static screens, I built the settings and filtering flows into a coded prototype on a dedicated branch, using AI-assisted development on top of the team's design system components. Engineers and product managers could click through real interactions such as drawer behaviour, Apply/Reset/Cancel states, and column reordering, and give feedback on behaviour, not just visuals.",
-        // IMAGE: Short GIF/video of the prototype: open filter drawer → add filter → Apply → grid updates. Side-by-side Figma vs coded version also works well.
+        heading: "PROTOTYPING IN CODE",
+        body: "I built the main flows as a coded prototype with AI-assisted development. Engineers and product managers could click through real behaviour and give feedback on how it worked, not only how it looked. I also used an AI agent to document how the prototype's map behaved, which gave us a shared reference for the next round.",
       },
       {
-        heading: "REDESIGNING THE MAP'S VISUAL LANGUAGE",
-        body: "The map is where dispatching happens, so readability under load matters. I created a clear icon set with a distinct shape for each entity type: job-code orders, vehicles, landmarks or depots, and workers, with worker icons showing either status or capacity. I changed clusters from squares to hexagons so they stand apart from single orders, and capped cluster counts at two digits ('99+') to keep them readable. I also explored colouring clusters by severity, with red when a critical emergency is inside and orange for high priority, so urgent work shows up even when zoomed out. Icons change colour against status backgrounds to keep contrast, which led to a decision with engineering to build icons as SVGs so colour can be applied dynamically.",
-        image: "/work/dispatcher-console/map-icons.png",
-        imageAlt: "Map icon system mapping each field entity type — assets, infrastructure, and system elements — to a distinct icon.",
-      },
-      {
-        heading: "TESTING THE SEVERITY IDEA HONESTLY",
-        body: "Severity-coloured clusters raised a real concern from engineering: a coloured cluster can look like a single urgent order and pull attention in the wrong direction. Instead of defending the idea, we agreed to test it on a populated map. It reminded me that on an operational map, the attention signals you add can become noise themselves.",
-        // IMAGE: Before/after comparison of the same map area with neutral vs severity-coloured clusters.
-      },
-      {
-        heading: "MAPPING MAP BEHAVIOUR WITH AI",
-        body: "To prepare for the next round of map interaction design, I used an AI agent connected to a browser automation tool to explore a working map prototype. It systematically documented every control, layer, panel, and state change. This gave the team a complete, shared reference of map behaviour to ideate from, instead of relying on memory or scattered notes.",
-        image: "/work/dispatcher-console/map-console.png",
-        imageAlt: "Dispatcher console map view with clustered orders, basemap controls, and an order detail panel open.",
-      },
-      {
-        heading: "IMPACT & WHAT I LEARNED",
-        body: "The discovery work gave a cross-functional team a shared language for settings, a prioritised problem to solve, and a lean, evidence-based MVP scope. The settings designs moved from workshop to working prototype in a matter of weeks. My biggest lesson was that in enterprise tools, a large part of good design is deciding what not to build yet and being clear about which choices still need customer validation.",
-        // IMAGE: Simple timeline graphic: Pre-read → Framing workshop → Findings → Designs → Prototype → Map iteration.
+        heading: "WHAT I LEARNED",
+        body: "A large part of good design is deciding what not to build yet, and being clear about which choices still need testing with the people who will use them.",
       },
     ],
   },
   {
-    slug: "service-projects",
-    title: "Service Projects: Bridging Service Requests and Project Management",
-    category: "Product Design · Enterprise ERP",
-    year: "2025",
+    slug: "job-bundles",
+    confidential: true,
+    title: "Between a Quick Request and a Full Project",
+    category: "Product Design · Business Software",
+    year: "Confidential",
     description:
-      "Designed a new Service Projects capability for IFS Cloud. It groups related service work into one plannable, trackable work package, shaped through research, customer validation sessions, and iterative design.",
+      "Helped design a lightweight way to group related jobs into one plan, shaped through research, regular feedback and iteration.",
     role: "UX Designer",
-    tools: ["Figma", "FigJam", "IFS Design System", "PowerPoint", "Customer Validation Sessions", "User Journey Mapping"],
-    cover: { from: "#2b1d5c", to: "#e0607e", text: "Service Projects" },
-    // IMAGE (cover): Hero mockup of the Service Project overview page with the work package structure and Gantt visible.
-    tags: ["PRODUCT DESIGN", "ENTERPRISE ERP", "CUSTOMER VALIDATION", "WORKFLOW DESIGN", "SERVICE MANAGEMENT"],
-    client: "IFS Cloud — Service Management (validated with a large European facilities-services customer)",
-    timeline: "2025 – 2026 · Research → Validation → Design → Release",
+    tools: ["Figma", "FigJam", "Feedback Sessions", "User Journey Mapping"],
+    cover: { from: "#2b1d5c", to: "#e0607e", text: "Job Bundles" },
+    tags: ["PRODUCT DESIGN", "VALIDATION", "WORKFLOW DESIGN"],
+    client: "Confidential",
+    timeline: "Research → Validation → Design",
     overview:
-      "Service organisations often get work that is too big for a single service request but too small and fast-moving for a full project. Examples include installing a new HVAC system together with its configuration changes, or a bundle of related jobs for one customer site. I was part of the experience design team that created Service Projects, a new way to group multiple service scopes into one work package with shared planning, execution, and financial tracking.",
+      "Some work is too big for a single request but too small for a full project. Think of several related jobs in the same place, done by different people. I was part of a design team working on a middle way: one bundle that groups the jobs and plans them together.",
     challenge:
-      "Service teams handled every request on its own. They had no structured way to group related work, little visibility of resource capacity, and no real way to plan ahead. A heavyweight project module existed, but it was built for long-term governance and complex financial control, which was too slow to set up for everyday service work. We needed something in between that stayed lightweight and fit how service teams already think, without being confused with standard projects.",
+      "When every request is handled on its own, nobody sees the whole. Full project tools exist, but they take too long to set up for everyday work. We needed something in between that stayed light and matched how people already talked about their work.",
     approach:
-      "We worked in a loop of research, design, and validation with real customers. The team mapped the end-to-end flow from quotation to service project, capacity planning, and dispatch. We ran recurring customer check-ins where we walked through journeys and concepts and captured feedback, and fed every finding into the next round of design. I designed key parts of the experience, including the work package creation flow. I deliberately designed it as one reusable flow that works both from the quotation and from the project details view, so the pattern could be used elsewhere in the product.",
+      "We worked in a loop: map the flow, sketch, show it to people who do the work, and adjust. I designed key parts of the experience, including the flow for putting a bundle together. I made it one reusable flow that works from more than one starting point, so people only have to learn it once.",
     results:
-      "Service Projects became a defined new capability in IFS Cloud, with an agreed concept, naming, and demand model. A quotation can now flow straight into a scheduled service project, with each scope linked back to its source and resources, materials, and totals tracked in one place, ready for capacity planning. The work was later shown in product demos and guided tours of the new service management experience.",
+      "The team agreed on one concept, with clear names and one consistent flow. Related jobs could be planned, followed and explained as a single piece of work.",
     sections: [
       {
-        heading: "UNDERSTANDING THE GAP",
-        body: "We started from a clear problem: larger service packages were hard to manage because every request lived on its own. Through stakeholder sessions and reviews with product management, we defined where Service Projects should sit. They are built on top of request management for short- to medium-length work, unlike full projects, which handle long lifecycles and complex financial control. Putting this difference into words early guided every later design decision.",
-        // IMAGE: A positioning diagram: Service Request ← Service Project → Full Project, with duration / complexity axes.
+        heading: "FINDING THE GAP",
+        body: "We began by describing where the idea should sit: bigger than a single request, lighter than a project. Putting that difference into plain words early made later decisions much easier.",
       },
       {
-        heading: "MAPPING THE END-TO-END FLOW",
-        body: "Together with product and technical leads, we mapped the high-level flow from quotation through acceptance and release, into a service project, then capacity planning, then dispatch. Reviews showed where the flow needed to be clearer, for example separating long-term planning from day-to-day dispatching and clarifying when a quotation counts as accepted and released.",
-        // IMAGE: High-level flow diagram (Quotation → Service Project → Capacity Planning → Dispatch), redrawn cleanly.
+        heading: "MAPPING THE WHOLE FLOW",
+        body: "We mapped the path from the first request to finished work. The map showed where steps were unclear, and where long-term planning and day-to-day work were being mixed up.",
       },
       {
-        heading: "CUSTOMER VALIDATION SESSIONS",
-        body: "Throughout the project we held structured check-ins with a customer who runs large-scale service operations. Each session walked through user journeys and design concepts, tested our assumptions about how work gets grouped and planned, and collected feedback on terminology and flow. Turning customer feedback straight into design changes kept the feature grounded in how service teams actually work rather than how we assumed they work.",
-        // IMAGE: 1–2 anonymised slides from a customer check-in deck (journey slide + feedback summary). Remove customer logos/names.
+        heading: "LEARNING FROM REGULAR FEEDBACK",
+        body: "We held regular sessions with people who do this kind of work. Each one tested our assumptions about how jobs are grouped and planned, and the feedback went straight into the next round of design.",
       },
       {
-        heading: "DESIGNING THE WORK PACKAGE FLOW",
-        body: "I explored several options for how users create and build a work package. We chose one unified flow that works from both the quotation and the service project details view, rather than separate flows for each place. This kept the experience consistent and gave the product a reusable pattern. We also identified a future enhancement: suggesting similar existing work, matched by customer, location, and object, to help users avoid duplicate packages.",
-        // IMAGE: Option comparison (Option 1 vs Option 2) with the chosen one highlighted, then the final hi-fi work package flow screens.
+        heading: "ONE FLOW, SEVERAL WAYS IN",
+        body: "I compared several options for creating a bundle. We chose a single flow that works wherever you start, instead of a separate one for each place. It kept the experience consistent and gave the team a pattern to reuse.",
       },
       {
-        heading: "NAMING & MENTAL MODELS",
-        body: "Clear names mattered as much as the screens. Early reviews raised the risk of confusing the new entity with standard projects and with recurring reactive work. After discussions across product and design, the team settled on 'Service Project' for the entity and 'Tentative' and 'Confirmed' for demand states, matching the roadmap, what had been shared with customers, and the language customers already used.",
-        // IMAGE: A small terminology card: Service Project · Tentative demand · Confirmed demand, with one-line definitions.
+        heading: "NAMES PEOPLE ALREADY USE",
+        body: "Clear names mattered as much as the screens. Early reviews showed the idea could be confused with existing ones, so we chose words people were already using.",
       },
       {
-        heading: "PLANNING & VISIBILITY",
-        body: "Once work is packaged, teams need to see it over time. The service project experience brings scopes, resources, and materials into one place, and a Gantt-style view shows the work's hierarchy and timeline. Planners can check capacity before committing to a date.",
-        // IMAGE: Service Project Gantt view and the project overview with scopes, resources and totals.
-      },
-      {
-        heading: "IMPACT & LEARNINGS",
-        body: "Service Projects filled a real gap in the service management offering: service teams can now go from a quoted job to a planned, trackable work package without leaving the platform. For me, the biggest lesson was the value of regular customer validation. Each check-in either confirmed a direction or saved us from building the wrong thing.",
-        // IMAGE: Simple process timeline: Problem framing → Flow mapping → Customer check-ins → Design iterations → Release & demo.
+        heading: "WHAT I LEARNED",
+        body: "Regular contact with the people who will use a product either confirms a direction or saves you from building the wrong thing.",
       },
     ],
   },
   {
-    slug: "workforce-planning-research",
-    title: "Research-Driven Redesign of Workforce Planning Experiences",
+    slug: "planning-research",
+    confidential: true,
+    title: "How Teams Really Plan Their Work",
     category: "UX Research & Service Design",
-    year: "2026",
+    year: "Confidential",
     description:
-      "Led research synthesis for a large energy utility's planning and scheduling operations: building proto personas, journey maps, and opportunity areas that set the direction for the next generation of planning tools.",
-    role: "UX Designer — Research & Synthesis",
-    tools: ["FigJam", "Figma", "Workshop Synthesis", "AI-Assisted Analysis", "Journey Mapping", "PowerPoint"],
-    cover: { from: "#1e3a5f", to: "#3fa7d6", text: "Workforce Planning" },
-    tags: ["UX RESEARCH", "PERSONAS", "JOURNEY MAPPING", "SERVICE DESIGN", "ENTERPRISE"],
-    client: "Large North American energy utility (enterprise platform customer)",
-    timeline: "2026 · Discovery phase",
+      "Led research synthesis on how large teams plan and schedule their work, turning workshop transcripts into personas and journey maps.",
+    role: "UX Designer, Research & Synthesis",
+    tools: ["FigJam", "Figma", "Workshop Synthesis", "AI-Assisted Analysis", "Journey Mapping"],
+    cover: { from: "#1e3a5f", to: "#3fa7d6", text: "Planning Research" },
+    tags: ["UX RESEARCH", "PERSONAS", "JOURNEY MAPPING", "SERVICE DESIGN"],
+    client: "Confidential",
+    timeline: "Discovery",
     overview:
-      "Utility field operations run on plans that span years, quarters, weeks, and single days, and each time horizon is owned by a different person. I was part of a UX team asked to understand how these planners actually work before any new capability was designed. My focus was turning hours of customer workshop transcripts into proto personas and journey maps the product team could build on.",
+      "Plans are made at very different distances: the year, the quarter, the week, the day. Often a different person owns each one. I was part of a UX team asked to understand how that works in practice before anything new was designed. My part was turning hours of workshop transcripts into something a team could act on.",
     challenge:
-      "The existing product handled site-based maintenance well, but it didn't support how field-based utilities plan and schedule work. Planning knowledge was spread across workshops with domain experts, budget structures, and unwritten practices. Nobody had a shared picture of who the users were, where one role handed work to the next, or why plans kept falling apart on the way from the quarterly plan to the day of execution.",
+      "Knowledge about planning was spread across people, documents and habits. Nobody had a shared picture of who was involved, where work was handed over, or why good plans changed on the way to the day itself.",
     approach:
-      "I analysed transcripts from several long-cycle and mid-cycle planning workshops and used AI-assisted analysis to find recurring roles, decisions, and pain points, then checked every insight against what was actually said in the sessions. From this I identified the key planning roles, built a proto persona for each, and created matching journey maps with goals, actions, pain points, emotions, and opportunities at every stage. We reviewed the personas with an internal domain expert, refined them after each feedback round, and used them to write the interview scripts for one-on-one customer interviews.",
+      "I used AI-assisted analysis to find recurring roles, decisions and pain points in the transcripts, then checked every insight against what people had said. From that I built proto personas and matching journey maps. We reviewed them with an expert, refined them after each round, and used them to prepare interviews.",
     results:
-      "The team now had one shared picture of how the planning process works, from long-term capacity planning down to day-of crew decisions. The personas and journeys became the foundation for the user interview programme and research findings deck. They also pointed to concrete product opportunities, such as change-impact previews, plan-vs-schedule comparison, and early overload warnings. When the customer later shared its own internal personas, our assumption-based set lined up closely with them. That confirmed the synthesis and let the team move straight to validation interviews.",
+      "The team had one shared picture of how planning works, and a solid starting point for interviews. The personas and journeys became the common reference for the research that followed.",
     sections: [
       {
-        heading: "MAKING SENSE OF A COMPLEX DOMAIN",
-        body: "Utility planning works on several time horizons at once: annual and quarterly plans are driven by budgets and investment categories, while weekly schedules have to absorb permit delays, material shortages, and storms. Before designing anything, I mapped how work moves between these horizons and where it gets reshaped along the way.",
+        heading: "MAKING SENSE OF A COMPLEX SUBJECT",
+        body: "Before designing anything, I mapped how work moves between long-term plans and the day itself, and where it gets reshaped along the way.",
       },
       {
         heading: "FROM TRANSCRIPTS TO PROTO PERSONAS",
-        body: "Starting from long brainstormed lists of possible roles, I narrowed things down to the personas that carry real decisions: a capacity planner who sets realistic limits, a work planner who gets jobs ready, a weekly scheduler who keeps the commitment executable, a work control coordinator who owns the quarterly plan, and a field supervisor who makes trade-offs on the day. Each persona states the role's goals, frustrations, and who they hand work to.",
+        body: "I started from a long list of possible roles and narrowed it down to the few who carry real decisions. Each persona states goals, frustrations, and who they hand work to.",
       },
       {
-        heading: "JOURNEY MAPS AT DECISION POINTS",
-        body: "Rather than mapping everything from start to finish, we focused on the moments where decisions get made: turning budgets into an executable quarterly plan, comparing the plan with the actual schedule, re-planning when something goes wrong, and forming crews when staffing changes on the day. Every journey followed the same grid of goals, actions, pain points, emotions, and ideas, so the roles could be read side by side.",
+        heading: "JOURNEYS AT THE MOMENTS THAT MATTER",
+        body: "Instead of mapping everything from start to finish, we focused on the moments where decisions are made. Every journey used the same grid of goals, actions, pain points and emotions, so they could be read side by side.",
       },
       {
-        heading: "SURFACING THE HANDOFF GAPS",
-        body: "Lining the personas up from capacity planning to readiness, the weekly commitment, and day-of execution showed that most of the pain came from the handoffs between roles. Plans were reasonable on their own, but each change rippled downstream without anyone seeing the impact. This reframed the problem from building better individual screens to keeping the time horizons connected.",
+        heading: "THE TROUBLE IS IN THE HANDOVERS",
+        body: "Each plan made sense on its own. Most of the pain came from the handovers between them, when a change in one place reached the next without warning. That shifted the question from better single screens to keeping the whole connected.",
       },
       {
-        heading: "AI-ASSISTED SYNTHESIS, HUMAN-VALIDATED",
-        body: "I used AI tools to speed up analysis of a large volume of transcripts. Every persona trait and journey step was traced back to source material, then checked with a domain expert before stakeholders saw it. This kept synthesis fast without losing the rigour the research needed.",
+        heading: "AI-ASSISTED, HUMAN-CHECKED",
+        body: "AI tools helped me work through a large amount of text. Every persona trait and journey step was traced back to its source and checked with an expert before anyone else saw it.",
       },
       {
-        heading: "IMPACT",
-        body: "The work set the research agenda for a new planning and scheduling capability: interview scripts, a findings framework that mapped research to jobs-to-be-done, and a set of opportunity areas for the product team. It also set up a repeatable persona and journey template the UX team could reuse in later research.",
+        heading: "WHAT IT LEFT BEHIND",
+        body: "The work left the team with interview scripts, a way to organise findings, and a persona and journey template they could use again.",
       },
     ],
   },

@@ -293,6 +293,13 @@ figcaption .case-hand {
 .case-cover figcaption > :last-child {
   margin-left: auto;
 }
+.case-confidential {
+  max-width: 34em;
+  margin-top: 0.75rem;
+  font-size: 14px;
+  line-height: 1.55;
+  color: rgb(var(--muted));
+}
 @media print, (min-width: 768px) {
   .case-cover {
     margin-top: 6rem;

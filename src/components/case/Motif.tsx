@@ -30,6 +30,44 @@ function Note({ x, y, size = 27, rot = -5, children }: { x: number; y: number; s
   );
 }
 
+/** What needs attention on one side, where it is on the other, and the way there. */
+function LiveMap() {
+  const rows = [70, 112, 154, 196, 238];
+  const pins = [
+    { x: 292, y: 118 },
+    { x: 486, y: 96 },
+    { x: 330, y: 246 },
+    { x: 498, y: 232 },
+  ];
+  return (
+    <>
+      <Bloom>
+        <path d={blot(418, 168, 96, 84, 11)} className="tint-wash" fillOpacity={0.65} />
+        <rect x="34" y={rows[1] - 15} width="164" height="32" rx="7" className="tint-wash" />
+      </Bloom>
+      <Pen d={[handLine(18, 26, 542, 20, 3), handLine(542, 20, 546, 300, 4), handLine(546, 302, 16, 306, 5), handLine(17, 306, 18, 24, 6)].join("")} />
+      <Pen i={2} d={handLine(214, 26, 212, 304, 8)} />
+      {rows.map((y, n) => (
+        <Pen key={y} i={3 + n} className="ink-fine" d={`M46 ${y - 5}a6 6 0 1 0 .1 0M68 ${y - 4}H${[158, 182, 146, 170, 134][n]}M68 ${y + 7}H${[126, 142, 118, 130, 112][n]}`} />
+      ))}
+      <Pen i={5} className="ink-fine" d="M214 176C262 168 288 190 336 180S436 128 544 140M268 26C262 88 286 132 276 196S252 268 262 304M424 24C416 78 440 112 430 158S396 240 408 303" />
+      <Pen i={8} w={1.7} d="M292 118C326 150 316 196 372 188S452 150 414 164" />
+      <Bloom i={10}>
+        <circle cx={414} cy={164} r="19" className="tint-violet breathe" fillOpacity={0.3} style={idle(4)} />
+        <circle cx={414} cy={164} r="8" className="tint-violet" />
+        {pins.map(({ x, y }) => (
+          <circle key={x} cx={x} cy={y} r="4.500" className="tint-ink" />
+        ))}
+      </Bloom>
+      <Bloom i={11}>
+        <Note x={424} y={216} size={24}>
+          look here first
+        </Note>
+      </Bloom>
+    </>
+  );
+}
+
 /** Four pieces of work, each waiting for the one before. */
 function WorkPackage() {
   const bars = [0, 1, 2, 3].map((n) => ({ x: 44 + n * 116, y: 82 + n * 56 }));
@@ -246,8 +284,9 @@ function InFocus() {
 }
 
 const MOTIFS: Record<string, () => JSX.Element> = {
-  "service-projects": WorkPackage,
-  "workforce-planning-research": Journey,
+  "operations-console": LiveMap,
+  "job-bundles": WorkPackage,
+  "planning-research": Journey,
   "lumora-caregiver-companion": OwnWords,
   "cse-analyzer": Market,
   "vision-optical-erp": InFocus,

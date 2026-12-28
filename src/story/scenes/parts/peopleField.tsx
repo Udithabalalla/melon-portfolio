@@ -1,4 +1,4 @@
-// 2025 to 2026, intern at IFS: out where the work happens. Poles, turbines, a
+// 2025 to 2026, intern: out where the work happens. Poles, turbines, a
 // hard hat, and the journey map made from what people said there.
 
 import { Build, Hand } from "../../ink";

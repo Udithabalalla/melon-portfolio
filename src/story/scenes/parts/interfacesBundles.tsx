@@ -1,4 +1,4 @@
-// Service Projects: loose jobs are gathered into one work package, and the
+// Job Bundles: loose jobs are gathered into one work package, and the
 // line hands them to each other across the weeks.
 
 import type { ReactNode } from "react";
@@ -65,7 +65,7 @@ function WorkPackage() {
         <path d="M14 62H42V74H14ZM48 62H70V74H48Z" className="ink ink-fine" />
         <path d="M15 63H34V73H15Z" className="tint-violet" fillOpacity={0.55} data-fade />
       </Sheet>
-      <Hand x={1496} y={532} lines={["one work", "package"]} size={30} rot={-7} />
+      <Hand x={1496} y={532} lines={["one", "bundle"]} size={30} rot={-7} />
     </>
   );
 }
@@ -132,7 +132,7 @@ function Milestone() {
   );
 }
 
-export function ServiceProjects() {
+export function JobBundles() {
   return (
     <>
       <Build near={[1440, 396]} span={220}>

@@ -54,9 +54,9 @@
 .story-stage .scene-art .wake {
   transition: fill 0.7s ease, fill-opacity 0.7s ease;
 }
-.story-stage:has([data-project="dispatcher-console-settings-and-map"]:is(:hover, :focus-visible)) [data-exhibit="dispatcher-console-settings-and-map"] .wake,
-.story-stage:has([data-project="service-projects"]:is(:hover, :focus-visible)) [data-exhibit="service-projects"] .wake,
-.story-stage:has([data-project="workforce-planning-research"]:is(:hover, :focus-visible)) [data-exhibit="workforce-planning-research"] .wake,
+.story-stage:has([data-project="operations-console"]:is(:hover, :focus-visible)) [data-exhibit="operations-console"] .wake,
+.story-stage:has([data-project="job-bundles"]:is(:hover, :focus-visible)) [data-exhibit="job-bundles"] .wake,
+.story-stage:has([data-project="planning-research"]:is(:hover, :focus-visible)) [data-exhibit="planning-research"] .wake,
 .story-stage:has([data-project="lumora-caregiver-companion"]:is(:hover, :focus-visible)) [data-exhibit="lumora-caregiver-companion"] .wake,
 .story-stage:has([data-project="cse-analyzer"]:is(:hover, :focus-visible)) [data-exhibit="cse-analyzer"] .wake,
 .story-stage:has([data-project="vision-optical-erp"]:is(:hover, :focus-visible)) [data-exhibit="vision-optical-erp"] .wake {

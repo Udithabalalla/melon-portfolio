@@ -1,10 +1,10 @@
-// Dispatcher Console: a van out on the line, and the console that sees it.
+// Operations Console: a van out on the line, and the console that sees it.
 
 import { Build, Dot, handCircle, handLine, rng, Scribble, Sheet } from "../../ink";
 import { Bloom, Guide, hatch, roundRect, vars } from "./interfacesKit";
 
 const WINDOW = { x: 848, y: 158, w: 500, h: 330, rot: -3 };
-/** The order list ends and the map begins here, measured inside the window. */
+/** The list ends and the map begins here, measured inside the window. */
 const LIST_W = 150;
 const BAR_H = 28;
 
@@ -181,7 +181,7 @@ function OrderCard() {
   );
 }
 
-export function DispatcherConsole() {
+export function OperationsConsole() {
   return (
     <>
       <Build near={[640, 652]} span={260}>

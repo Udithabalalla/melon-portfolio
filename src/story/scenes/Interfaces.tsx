@@ -7,13 +7,13 @@ import { Link } from "react-router-dom";
 import { interfaces, quickStops, work } from "../../data/journey";
 import { Arrow, Body, Eyebrow, Heading, placed } from "../copy";
 import type { Place, Scene } from "../types";
-import { DispatcherConsole } from "./parts/interfacesDispatcher";
+import { OperationsConsole } from "./parts/interfacesConsole";
 import { Exhibit, flow, type Knot, smaller } from "./parts/interfacesKit";
 import { Lumora } from "./parts/interfacesLumora";
 import { CseAnalyzer, TREND } from "./parts/interfacesMarket";
 import { BROW, VisionOptical } from "./parts/interfacesOptical";
-import { WorkforcePlanning } from "./parts/interfacesPlanning";
-import { ServiceProjects } from "./parts/interfacesService";
+import { PlanningResearch } from "./parts/interfacesPlanning";
+import { JobBundles } from "./parts/interfacesBundles";
 import "./interfaces.css";
 
 const LINE = flow([
@@ -79,14 +79,14 @@ const LINE = flow([
 function Art() {
   return (
     <>
-      <Exhibit slug="dispatcher-console-settings-and-map">
-        <DispatcherConsole />
+      <Exhibit slug="operations-console">
+        <OperationsConsole />
       </Exhibit>
-      <Exhibit slug="service-projects">
-        <ServiceProjects />
+      <Exhibit slug="job-bundles">
+        <JobBundles />
       </Exhibit>
-      <Exhibit slug="workforce-planning-research">
-        <WorkforcePlanning />
+      <Exhibit slug="planning-research">
+        <PlanningResearch />
       </Exhibit>
       <Exhibit small slug="lumora-caregiver-companion">
         <Lumora />
@@ -101,12 +101,10 @@ function Art() {
   );
 }
 
-function Project({ slug, name, line, category, year }: (typeof work)[number]) {
+function Project({ slug, name, line, label }: (typeof work)[number]) {
   return (
     <Link to={`/work/${slug}`} data-project={slug} className="project has-arrow arrive block">
-      <span className="t-eyebrow">
-        {category} · {year}
-      </span>
+      <span className="t-eyebrow">{label}</span>
       <h3 className="project-name t-serif mt-[0.12em]">
         <span>{name}</span>
       </h3>
@@ -124,15 +122,13 @@ function QuickStops() {
     <>
       <p className="t-hand arrive">{quickStops.label}</p>
       <ul className="quick-stops">
-        {quickStops.work.map(({ slug, name, category, year }, i) => (
+        {quickStops.work.map(({ slug, name, label }, i) => (
           <li key={slug}>
             <Link to={`/work/${slug}`} data-project={slug} className="project quick-stop has-arrow arrive" style={{ "--i": i + 1 } as CSSProperties}>
               <span className="t-serif">
                 {name} <Arrow />
               </span>
-              <span className="t-eyebrow">
-                {category} · {year}
-              </span>
+              <span className="t-eyebrow">{label}</span>
             </Link>
           </li>
         ))}
@@ -143,9 +139,9 @@ function QuickStops() {
 
 /** Where each project's words sit, and when they arrive, by slug. */
 const PLACES: Partial<Record<string, Place>> = {
-  "dispatcher-console-settings-and-map": { x: 1084, y: 556, w: 384, near: [1000, 566], settle: 420 },
-  "service-projects": { x: 1494, y: 124, w: 372, near: [1500, 440], settle: 590, lower: 110 },
-  "workforce-planning-research": { x: 2212, y: 560, w: 340, near: [2180, 520], settle: 655 },
+  "operations-console": { x: 1084, y: 556, w: 384, near: [1000, 566], settle: 420 },
+  "job-bundles": { x: 1494, y: 124, w: 372, near: [1500, 440], settle: 590, lower: 110 },
+  "planning-research": { x: 2212, y: 560, w: 340, near: [2180, 520], settle: 655 },
 };
 
 export const interfacesScene: Scene = {
